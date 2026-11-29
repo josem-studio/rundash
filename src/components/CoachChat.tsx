@@ -1,125 +1,72 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { Activity, Goals } from '../types';
-import { analyzePerformance } from '../services/coachService';
+import type { ManualRunActivity, RunnerProfile, TrainingGoal, TrainingPlan } from '../types/rundash';
 import { Bot, Send, Sparkles } from 'lucide-react';
+import { createPersonalCoachGreeting, respondToPersonalCoach } from '../services/personalCoach';
 
 interface CoachChatProps {
-  activities: Activity[];
-  goals: Goals;
+  mode: 'demo' | 'personal';
+  activities?: Activity[];
+  goals?: Goals;
+  personal?: { profile: RunnerProfile | null; goal: TrainingGoal | null; activities: ManualRunActivity[]; plan: TrainingPlan | null };
 }
 
-interface Message {
-  id: number;
-  text: string;
-  sender: 'coach' | 'user';
-  type?: 'recommendation' | 'analysis';
-}
+interface Message { id: number; text: string; sender: 'coach' | 'user' }
 
-export const CoachChat: React.FC<CoachChatProps> = ({ activities, goals }) => {
-  const analysis = analyzePerformance(activities, goals);
-
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 1,
-      sender: 'coach',
-      type: 'analysis',
-      text: analysis.message,
-    },
-    ...(analysis.recommendation ? [{
-      id: 2,
-      sender: 'coach' as const,
-      type: 'recommendation' as const,
-      text: `Sugerencia del coach: "${analysis.recommendation}". ¿Deseas aplicarla a tu plan?`
-    }] : [])
-  ]);
+export const CoachChat = ({ mode, activities = [], personal }: CoachChatProps) => {
+  const context = personal ?? { profile: null, goal: null, activities: [], plan: null };
+  const [messages, setMessages] = useState<Message[]>(() => [{
+    id: 1,
+    sender: 'coach',
+    text: mode === 'personal'
+      ? createPersonalCoachGreeting(context)
+      : 'Estás viendo una demostración. Las respuestas se basan solo en datos de muestra y no describen tu actividad personal ni una sincronización real.',
+  }]);
   const [input, setInput] = useState('');
 
   const handleSend = () => {
-    if (!input.trim()) return;
-
-    const userMsg: Message = { id: Date.now(), text: input, sender: 'user' };
-    setMessages((prev) => [...prev, userMsg]);
-    const query = input.toLowerCase();
+    const query = input.trim();
+    if (!query) return;
+    const userMessage: Message = { id: Date.now(), text: query, sender: 'user' };
+    let reply: string;
+    if (mode === 'personal') {
+      reply = respondToPersonalCoach(query, context);
+    } else {
+      const totalKm = activities.filter((activity) => activity.type === 'Running').reduce((sum, activity) => sum + activity.distance, 0);
+      const runningCount = activities.filter((activity) => activity.type === 'Running').length;
+      const normalized = query.toLocaleLowerCase('es');
+      reply = /dolor|lesi[oó]n|mareo/.test(normalized)
+        ? 'Si tienes dolor, mareo u otros síntomas, detén el entrenamiento y consulta a un profesional sanitario.'
+        : `En los datos de demostración hay ${runningCount} carreras y ${totalKm.toFixed(1)} km. Es información de muestra; no representa registros personales ni actividad sincronizada.`;
+    }
+    setMessages((current) => [...current, userMessage, { id: Date.now() + 1, text: reply, sender: 'coach' }]);
     setInput('');
-
-    setTimeout(() => {
-      let replyText = "He revisado tus registros de Strava. Mantén tu plan actual y descansa cuando lo necesites.";
-
-      if (query.includes('kilómetros') || query.includes('km') || query.includes('cuantos')) {
-        const total = activities.reduce((acc, a) => acc + a.distance, 0);
-        replyText = `Llevas un total de ${total.toFixed(1)} km registrados en tus últimas actividades. Tu ritmo medio es excelente.`;
-      } else if (query.includes('descanso') || query.includes('cansado')) {
-        replyText = "El descanso es vital para asimilar el entrenamiento. Te sugiero posponer la sesión de intensidad hasta que recuperes la frescura.";
-      } else if (query.includes('maratón') || query.includes('carrera')) {
-        replyText = "Para preparar una carrera de larga distancia, prioriza la constancia sobre la intensidad en cada sesión individual.";
-      }
-
-      const coachMsg: Message = { id: Date.now() + 1, text: replyText, sender: 'coach' };
-      setMessages((prev) => [...prev, coachMsg]);
-    }, 800);
   };
 
   return (
-    <div className="bg-[#111111] border border-[#222222] rounded-[2rem] flex flex-col h-[520px] shadow-2xl overflow-hidden">
-      {/* Header */}
-      <div className="px-8 py-6 border-b border-[#1a1a1a] flex items-center justify-between bg-[#111111]">
-        <div className="flex items-center space-x-4">
-          <div className="w-12 h-12 rounded-full bg-[#ff0000]/10 flex items-center justify-center border border-[#ff0000]/30 shadow-[0_0_15px_rgba(255,0,0,0.3)]">
-            <Sparkles className="text-[#ff0000]" size={24} />
-          </div>
-          <div>
-            <h3 className="font-black text-white text-lg tracking-tight">SG RUNNING Coach</h3>
-            <p className="text-[10px] text-[#ff0000] font-bold uppercase tracking-[0.2em]">Vacila y Corre</p>
-          </div>
+    <section className="flex h-[min(620px,85dvh)] flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-xl" aria-label="Coach RUNDASH">
+      <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="grid size-10 shrink-0 place-items-center rounded-full border border-primary/30 bg-primary/10"><Sparkles className="text-primary" size={19} /></div>
+          <div className="min-w-0"><h2 className="truncate text-base font-bold tracking-tight text-white">SG Running Coach</h2><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary">{mode === 'personal' ? 'Basado en tus datos locales' : 'Datos de demostración'}</p></div>
         </div>
+      </header>
+
+      <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-5" aria-live="polite">
+        {messages.map((message) => <div key={message.id} className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
+          {message.sender === 'coach' && <div className="mr-2 mt-1 grid size-8 shrink-0 place-items-center rounded-full border border-primary/30 bg-card"><Bot size={15} className="text-primary" /></div>}
+          <p className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-6 ${message.sender === 'user' ? 'rounded-tr-sm bg-primary font-medium text-primary-foreground' : 'rounded-tl-sm border border-border bg-card text-card-foreground'}`}>{message.text}</p>
+        </div>)}
       </div>
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6">
-        {messages.map((m) => (
-          <div key={m.id} className={`flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}>
-            {m.sender === 'coach' && (
-              <div className="w-8 h-8 rounded-full bg-[#1a1a1a] flex items-center justify-center mr-3 mt-1 flex-shrink-0 border border-[#ff0000]/30 shadow-[0_0_10px_rgba(255,0,0,0.2)]">
-                <Bot size={16} className="text-[#ff0000]" />
-              </div>
-            )}
-            <div className={`max-w-[85%] p-4 rounded-2xl text-sm leading-relaxed ${
-              m.sender === 'user'
-                ? 'bg-[#ff0000] text-white rounded-tr-none font-medium shadow-[0_4px_20px_rgba(255,0,0,0.3)]'
-                : 'bg-[#141414] text-[#cccccc] rounded-tl-none border border-[#221515]'
-            }`}>
-              {m.text}
-              {m.type === 'recommendation' && (
-                <div className="mt-4 flex space-x-2">
-                  <button onClick={() => alert("¡Propuesta aplicada al calendario!")} className="bg-white text-black px-4 py-2 rounded-xl text-xs font-bold hover:bg-gray-200 transition-colors">
-                    Aceptar propuesta
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Input Area */}
-      <div className="p-4 bg-[#111111] border-t border-[#1a1a1a]">
+      <form onSubmit={(event) => { event.preventDefault(); handleSend(); }} className="border-t border-border bg-background p-3 sm:p-4">
+        <label htmlFor="coach-message" className="sr-only">Mensaje para el coach</label>
         <div className="relative flex items-center">
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-            placeholder="Pregúntale sobre tus km, fatiga o planificación..."
-            className="w-full bg-[#0a0a0a] border border-[#222222] rounded-2xl pl-5 pr-14 py-4 text-sm text-white placeholder-[#444444] focus:outline-none focus:border-[#ff0000]/50 transition-colors"
-          />
-          <button
-            onClick={handleSend}
-            className="absolute right-2 p-2 bg-[#ff0000] text-white rounded-xl hover:bg-[#cc0000] transition-all shadow-lg shadow-[#ff0000]/20"
-          >
-            <Send size={16} />
-          </button>
+          <input id="coach-message" value={input} onChange={(event) => setInput(event.target.value)} placeholder="Pregunta sobre el plan o tus carreras…" maxLength={500} className="min-h-12 w-full rounded-2xl border border-border bg-card py-3 pl-4 pr-14 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30" />
+          <button type="submit" aria-label="Enviar mensaje" disabled={!input.trim()} className="absolute right-2 grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"><Send size={16} /></button>
         </div>
-      </div>
-    </div>
+      </form>
+    </section>
   );
 };
 

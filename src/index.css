@@ -6,23 +6,40 @@
 @theme {
   --font-sans: 'Geist Variable', system-ui, sans-serif;
 
-  --color-background: #08090B;
-  --color-foreground: #F4F4F5;
-  --color-card: #14161A;
-  --color-card-foreground: #F4F4F5;
-  --color-border: #24272D;
-  --color-primary: #FF3038;
-  --color-primary-foreground: #FFFFFF;
-  --color-muted: #14161A;
-  --color-muted-foreground: #8B929E;
-  --color-accent: #14161A;
-  --color-accent-foreground: #F4F4F5;
-  --color-ring: #FF3038;
+  --color-brand-orange: #FF4B16;
+  --color-brand-orange-ink: #A8320A;
+  --color-brand-red: var(--color-destructive);
+  --color-background: #111111;
+  --color-foreground: #FFFFFF;
+  --color-card: #1B1B1B;
+  --color-surface: #1B1B1B;
+  --color-card-foreground: #FFFFFF;
+  --color-border: #5F5F5F;
+  --color-primary: var(--color-brand-orange);
+  --color-primary-foreground: #111111;
+  --color-muted: #1B1B1B;
+  --color-muted-foreground: #C4C4C4;
+  --color-accent: #272727;
+  --color-accent-foreground: #FFFFFF;
+  --color-ring: var(--color-brand-orange);
+  --color-destructive: #B91C1C;
+  --color-destructive-foreground: #FFFFFF;
 }
 
 @layer base {
   body {
-    @apply bg-background text-foreground antialiased selection:bg-primary/30;
+    @apply bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground;
     font-family: var(--font-sans);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

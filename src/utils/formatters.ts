@@ -11,7 +11,8 @@ export const formatDuration = (seconds: number): string => {
 
 export const formatDate = (dateString: string): string => {
   const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
-  return new Date(dateString).toLocaleDateString('es-ES', options);
+  const [year, month, day] = dateString.slice(0, 10).split('-').map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString('es-ES', options);
 };
 
 export const getPaceLabel = (type: string): string => {

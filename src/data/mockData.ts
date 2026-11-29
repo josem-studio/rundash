@@ -14,11 +14,11 @@ const mockProfile: AthleteProfile = {
   primaryGoalText: 'Preparar una media maratón',
 };
 
-const mockTrainingDays: TrainingDay[] = [
+const mockTrainingTemplate: TrainingDay[] = [
   {
     id: '2026-11-04',
     dayOfWeek: 'Lunes',
-    date: '2026-11-04',
+    date: '',
     title: 'Descanso',
     type: 'Rest',
     completed: true,
@@ -27,7 +27,7 @@ const mockTrainingDays: TrainingDay[] = [
   {
     id: '2026-11-05',
     dayOfWeek: 'Martes',
-    date: '2026-11-05',
+    date: '',
     title: 'Running suave',
     type: 'Running',
     plannedDistance: 8.0,
@@ -38,7 +38,7 @@ const mockTrainingDays: TrainingDay[] = [
   {
     id: '2026-11-06',
     dayOfWeek: 'Miércoles',
-    date: '2026-11-06',
+    date: '',
     title: 'Fuerza',
     type: 'Strength',
     intensity: 'Moderado',
@@ -47,7 +47,7 @@ const mockTrainingDays: TrainingDay[] = [
   {
     id: '2026-11-07',
     dayOfWeek: 'Jueves',
-    date: '2026-11-07',
+    date: '',
     title: 'Series',
     type: 'Running',
     plannedDistance: 10.0,
@@ -58,7 +58,7 @@ const mockTrainingDays: TrainingDay[] = [
   {
     id: '2026-11-08',
     dayOfWeek: 'Viernes',
-    date: '2026-11-08',
+    date: '',
     title: 'Descanso',
     type: 'Rest',
     completed: true,
@@ -67,7 +67,7 @@ const mockTrainingDays: TrainingDay[] = [
   {
     id: '2026-11-09',
     dayOfWeek: 'Sábado',
-    date: '2026-11-09',
+    date: '',
     title: 'Running',
     type: 'Running',
     plannedDistance: 12.5,
@@ -78,7 +78,7 @@ const mockTrainingDays: TrainingDay[] = [
   {
     id: '2026-11-10',
     dayOfWeek: 'Domingo',
-    date: '2026-11-10',
+    date: '',
     title: 'Rodaje largo',
     type: 'Running',
     plannedDistance: 15.0,
@@ -87,6 +87,18 @@ const mockTrainingDays: TrainingDay[] = [
     completed: true,
   },
 ];
+
+const mockTrainingDays: TrainingDay[] = (() => {
+  const monday = new Date();
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+  return mockTrainingTemplate.map((day, index) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + index);
+    const dateValue = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    return { ...day, date: dateValue };
+  });
+})();
 
 export const MOCK_PROFILE = mockProfile;
 

@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# Configuración local de Claude (no subir)
+.claude/settings.local.json

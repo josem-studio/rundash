@@ -21,62 +21,56 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
   ];
 
   return (
-    <div className="w-64 bg-[#050505] border-r border-[#1a1212] flex flex-col h-screen sticky top-0">
-      <div className="p-8">
-        <div className="flex items-center space-x-3">
-          <div className="w-3 h-9 bg-[#ff0000] rounded-full shadow-[0_0_15px_rgba(255,0,0,0.6)]" />
-          <div>
-            <h1 className="text-xl font-black text-white tracking-tighter uppercase italic">SG RUNNING</h1>
-            <p className="text-[9px] text-[#ff0000] font-black uppercase tracking-[0.25em]">Vacila y Corre</p>
-          </div>
-        </div>
+    <div className="sticky top-0 flex h-screen w-64 flex-col border-r border-border bg-background">
+      <div className="px-6 py-7">
+        <img src="/brand/01-rundash-R-transparente.png" alt="RUNDASH" className="mx-auto h-14 w-auto" />
       </div>
 
-      <nav className="flex-1 px-4 space-y-2 mt-2">
+      <nav aria-label="Navegación principal" className="mt-2 flex-1 space-y-2 px-4">
         {menuItems.map((item) => (
           <button
             key={item.id}
             onClick={() => setActiveTab(item.id)}
             className={cn(
-              "w-full flex items-center space-x-3 px-5 py-3.5 rounded-2xl transition-all duration-300 group relative",
+              "group relative flex min-h-12 w-full items-center space-x-3 rounded-xl px-4 py-3 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
               activeTab === item.id
-                ? "bg-[#110808] text-white shadow-[0_4px_20px_rgba(255,0,0,0.15)] border border-[#ff0000]/20"
-                : "text-[#666666] hover:text-white hover:bg-[#0a0505]"
+                ? "border border-primary/25 bg-accent text-foreground"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground"
             )}
           >
             {activeTab === item.id && (
-              <div className="absolute left-0 w-1 h-5 bg-[#ff0000] rounded-r-full shadow-[0_0_10px_#ff0000]" />
+              <div className="absolute left-0 h-5 w-1 rounded-r-full bg-primary" />
             )}
             <item.icon size={18} className={cn(
-              "transition-colors duration-300",
-              activeTab === item.id ? "text-[#ff0000]" : "text-[#444444] group-hover:text-white"
+              "transition-colors duration-200",
+              activeTab === item.id ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
             )} />
             <span className="font-bold text-sm tracking-tight">{item.label}</span>
           </button>
         ))}
       </nav>
 
-      <div className="p-6 border-t border-[#1a1212] space-y-6">
+      <div className="space-y-5 border-t border-border p-5">
         <div className="flex items-center justify-around px-2">
-          <button className="text-[#444444] hover:text-[#ff0000] transition-colors">
+          <button aria-label="Configuración" className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <Settings size={18} />
           </button>
-          <button className="text-[#444444] hover:text-[#ff0000] transition-colors relative">
+          <button aria-label="Notificaciones" className="relative rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <Bell size={18} />
-            <span className="absolute -top-1 -right-1 w-2 h-2 bg-[#ff0000] rounded-full border-2 border-[#050505]" />
+            <span className="absolute -right-1 -top-1 size-2 rounded-full border-2 border-background bg-primary" />
           </button>
-          <button className="text-[#444444] hover:text-red-500 transition-colors">
+          <button aria-label="Cerrar sesión" className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <LogOut size={18} />
           </button>
         </div>
 
-        <div className="bg-[#0c0c0c] p-4 rounded-2xl border border-[#1a1212] flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-full bg-[#ff0000]/10 flex items-center justify-center text-[#ff0000] font-black text-xs border border-[#ff0000]/30 shadow-[0_0_10px_rgba(255,0,0,0.2)]">
-            SG
+        <div className="flex items-center space-x-3 rounded-xl border border-border bg-card p-3">
+          <div className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10">
+            <img src="/brand/01-rundash-R-transparente.png" alt="" className="size-7" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-black text-white truncate uppercase tracking-tighter">SG Club Member</p>
-            <p className="text-[9px] text-[#ff0000] font-bold truncate uppercase tracking-widest mt-0.5">Corre y Vacila</p>
+            <p className="truncate text-xs font-bold uppercase tracking-wide text-foreground">SG Running Club</p>
+            <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Train · Track · Progress</p>
           </div>
         </div>
       </div>

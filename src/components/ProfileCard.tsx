@@ -1,59 +1,42 @@
 import React from 'react';
 import type { AthleteProfile } from '../types';
 import { Card } from '@/components/ui/card';
-import { User, Target, ChevronRight } from 'lucide-react';
+import { UserRound, Target, ArrowUpRight, Activity } from 'lucide-react';
 
 interface ProfileCardProps {
   profile: AthleteProfile;
 }
 
-const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
-  return (
-    <Card className="overflow-hidden border-none bg-gradient-to-br from-surface to-background">
-      <div className="p-8">
-        <div className="flex items-center justify-between mb-8">
-          <div className="relative group cursor-pointer">
-            <div className="absolute -inset-1 bg-gradient-to-r from-primary to-red-800 rounded-full blur opacity-25 group-hover:opacity-60 transition duration-1000 group-hover:duration-200"></div>
-            <div className="relative w-16 h-16 rounded-full bg-surface border border-border flex items-center justify-center overflow-hidden">
-              <User size={32} className="text-white opacity-90" />
-            </div>
-            <div className="absolute bottom-0 right-0 w-5 h-5 bg-green-500 border-4 border-background rounded-full"></div>
-          </div>
-          <button className="p-2 rounded-xl bg-surface/50 border border-border hover:border-primary/50 transition-colors">
-            <ChevronRight size={20} className="text-muted-foreground" />
-          </button>
-        </div>
-
-        <div className="space-y-1">
-          <h2 className="text-2xl font-black text-white tracking-tighter uppercase italic">{profile.name}</h2>
-          <p className="text-xs font-bold text-primary uppercase tracking-[0.2em]">Member · SG Club</p>
-        </div>
-
-        <div className="mt-8 pt-8 border-t border-border/50">
-          <div className="flex items-center space-x-3 mb-4">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <Target size={18} className="text-primary" />
-            </div>
-            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Meta Activa</span>
-          </div>
-          <p className="text-lg font-bold text-white leading-tight">
-            "{profile.primaryGoalText}"
-          </p>
-
-          <div className="grid grid-cols-2 gap-4 mt-6">
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase">Running</span>
-              <p className="text-xl font-black text-white font-mono">{profile.weeklyRunningGoal} <span className="text-[10px]">KM/W</span></p>
-            </div>
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase">Mensual</span>
-              <p className="text-xl font-black text-white font-mono">{profile.monthlyRunningGoal} <span className="text-[10px]">KM/M</span></p>
-            </div>
-          </div>
-        </div>
+const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => (
+  <Card className="relative flex h-full min-h-72 flex-col overflow-hidden border-border/70 bg-gradient-to-br from-card via-card to-background p-6 sm:p-7 xl:min-h-0">
+    <div className="pointer-events-none absolute -right-16 -top-16 size-44 rounded-full bg-primary/5 blur-3xl" />
+    <div className="relative flex items-start justify-between">
+      <div className="grid size-14 place-items-center rounded-2xl border border-primary/20 bg-primary/10 !text-primary">
+        <UserRound size={25} strokeWidth={1.7} />
       </div>
-    </Card>
-  );
-};
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/60 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider !text-muted-foreground">
+        <span className="size-1.5 rounded-full bg-primary" /> SG member
+      </span>
+    </div>
+    <div className="relative mt-6">
+      <p className="text-xs font-bold uppercase tracking-widest !text-muted-foreground">Perfil del atleta</p>
+      <h2 className="mt-1 text-2xl font-semibold tracking-tight !text-white">{profile.name}</h2>
+      <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-border/70 bg-background/40 p-3.5">
+        <Target size={15} className="mt-0.5 shrink-0 !text-primary" />
+        <p className="text-xs leading-5 !text-muted-foreground">{profile.primaryGoalText}</p>
+      </div>
+    </div>
+    <div className="relative mt-auto grid grid-cols-2 gap-3 pt-5">
+      <div className="rounded-xl border border-border/70 bg-background/50 p-3.5">
+        <div className="flex items-center gap-1.5 !text-muted-foreground"><Activity size={12} /><span className="text-xs font-semibold uppercase tracking-wider">Objetivo semanal</span></div>
+        <p className="mt-2 text-xl font-semibold tabular-nums !text-white">{profile.weeklyRunningGoal}<span className="ml-1 text-xs font-semibold uppercase !text-muted-foreground">km</span></p>
+      </div>
+      <div className="rounded-xl border border-border/70 bg-background/50 p-3.5">
+        <div className="flex items-center gap-1.5 !text-muted-foreground"><ArrowUpRight size={12} /><span className="text-xs font-semibold uppercase tracking-wider">Objetivo mensual</span></div>
+        <p className="mt-2 text-xl font-semibold tabular-nums !text-white">{profile.monthlyRunningGoal}<span className="ml-1 text-xs font-semibold uppercase !text-muted-foreground">km</span></p>
+      </div>
+    </div>
+  </Card>
+);
 
 export default ProfileCard;

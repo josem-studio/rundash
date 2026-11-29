@@ -1,35 +1,9 @@
-# AGENTS.md
+# RUNDASH
 
-Project-specific guidance for AI coding agents.
-
-<!-- ASTRYX:START -->
-Astryx v0.7.14 · 174 components
-CLI: run every command as `npx astryx <cmd>` (shown below as `astryx ...`).
-
-SETUP (once, in app entry e.g. main.tsx) — without these, components render unstyled:
-  import "@astryxdesign/core/reset.css";
-  import "@astryxdesign/core/astryx.css";
-
-WORKFLOW — start every page from a template, never from scratch:
-1. `astryx build "<idea>"` — names the template to scaffold from and the parts it lacks.
-2. `astryx template <name> <path>` — scaffold it; keep its frame, gap and padding; replace the content.
-3. `astryx template <Block>` for parts it lacks; `astryx component <Name>` to read props before using one.
-Changing an existing page? Keep it: skip step 2 and add blocks/components inside its sections.
-Before you deliver a build, run `astryx doctor --built <dir>`; don't deliver it if it fails.
-
-RULES:
-- No <div> — components handle all layout and spacing.
-- Read `astryx docs layout` before changing a template's frame.
-- Dense data = rows (Table, List/Item), not Card-wrapped lists. Badge = counts only.
-- Style with component props first, then Tailwind utilities backed by tokens. No raw hex/px.
-- Palettes and custom colors go through the theme, never :root overrides. Run `astryx theme add <slug>` to import; `theme eject <slug>` only forks source. See `astryx docs theme`.
-- SELF-CHECK: re-read the file; replace any style={{…}}, raw <div>/<span>, imported .css/@apply, or hardcoded/arbitrary value (bg-[#fff], p-[13px]) with the component or a token-backed utility.
-
-`astryx help` lists every command. Key ones beyond the workflow:
-  search "<query>"   find any component / hook / doc / template
-  discover <words>   integrations you could add
-  docs <topic>       getting-started, principles, tokens, theme … (`astryx docs` lists all)
-  docs cli           commands and API reference
-  docs authoring     build an integration package, and every field it holds
-  upgrade --from <old version> --apply   run after a dependency bump
-<!-- ASTRYX:END -->
+- **Stack:** React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui (Base UI), Astryx 0.7.14, Recharts y Lucide. Build: `npm.cmd run build`.
+- **Arquitectura:** UI en `src/components`, dominio en `src/types`, acceso a datos en `src/services` y utilidades puras en `src/utils`. La UI consume servicios; no importa `mockData` directamente.
+- **Identidad:** SG Running Club, estética deportiva premium, superficies carbón/negro y rojo SG; la pista ovalada de progreso es el foco visual. Geist Variable y Lucide son la tipografía e iconografía actuales.
+- **Astryx:** usa la API instalada (`npx.cmd astryx component <Name>`) cuando sea pertinente. Conserva páginas existentes y usa plantillas para superficies nuevas; consulta `astryx docs layout` al cambiar su marco. Prefiere props/tokens y filas para datos densos. Los CSS base `reset.css` y `astryx.css` aún no están integrados; considera el orden de capas al hacerlo.
+- **Cambios:** limita el alcance a lo solicitado y conserva los cambios, archivos sin seguimiento y datos existentes. No limpies, descartes, sobrescribas ni muevas archivos ajenos al alcance; no instales dependencias sin autorización.
+- **Git:** trabaja en `redesign/dashboard-rebuild`; no cambies de rama ni modifiques `main`. Nunca uses `reset`, `clean`, `checkout` para descartar, ni `stash` para ocultar cambios del usuario. Stage con rutas explícitas; commit y push solo con autorización expresa.
+- **Verificación:** comprueba solo lo afectado. Ejecuta el build cuando cambie React/TypeScript o cuando se solicite verificarlo; evita builds, suites y auditorías completas para cambios solo documentales o de alcance reducido.
