@@ -6,6 +6,9 @@ proot-distro login debian --isolated -- bash -c "set -e; mkdir -p /root/videoclu
 
 ARRANQUE="proot-distro login debian --isolated -- bash -c 'cd /root/videoclub && exec python3 server.py'"
 tmux kill-session -t videoclub 2>/dev/null
+# por si quedó un servidor viejo ocupando el puerto 8090
+proot-distro login debian --isolated -- bash -c "command -v pkill >/dev/null || apt-get install -y procps >/dev/null 2>&1; pkill -f 'python3 server.py' || true"
+sleep 1
 tmux new-session -d -s videoclub "$ARRANQUE"
 
 mkdir -p ~/.termux/boot
