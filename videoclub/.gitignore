@@ -4,3 +4,4 @@ pelis.json.tmp
 cache/
 img/
 __pycache__/
+importadas.json*

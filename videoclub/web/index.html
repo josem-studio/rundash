@@ -186,14 +186,14 @@ button{font:inherit;color:inherit}
   </p>
 </div>
 
-<button class="fab" id="abrir-buscar"><span>+</span> Alquilar peli</button>
+<button class="fab" id="abrir-buscar"><span>+</span> Alquilar</button>
 
 <div class="velo" id="velo-ficha" hidden><div class="hoja" role="dialog" aria-modal="true" aria-label="Ficha de la película" id="hoja-ficha"></div></div>
 <div class="velo" id="velo-buscar" hidden>
   <div class="hoja buscador" role="dialog" aria-modal="true" aria-label="Añadir película">
     <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
     <h2>Añadir a la estantería</h2>
-    <p>Escribe el título (y el año si quieres afinar, por ejemplo «Alien 1979»).</p>
+    <p>Película o serie. Escribe el título (y el año si quieres afinar, por ejemplo «Alien 1979»).</p>
     <form class="caja" id="form-buscar"><input id="q" type="search" placeholder="Título de la película" autocomplete="off" enterkeyhint="search"><button class="btn prim">Buscar</button></form>
     <div class="resultados" id="resultados"></div>
   </div>
@@ -226,7 +226,7 @@ button{font:inherit;color:inherit}
   const cinta = (p, i, enFicha) => `
     <button class="cinta ${p.visto ? "vista-si" : ""}" ${enFicha ? 'tabindex="-1" aria-hidden="true"' : `data-i="${i}" aria-label="${esc(p.titulo)}"`}>
       <span class="tapa">${p.poster ? `<img class="portada" src="${esc(p.poster)}" alt="" loading="lazy">` : `<span class="sinportada">${esc(p.titulo)}</span>`}</span>
-      <span class="vhs">VHS</span>
+      <span class="vhs">${p.tipo === "tv" ? "SERIE" : "VHS"}</span>
       ${!p.visto && esNueva(p) ? '<span class="novedad">NOVEDAD</span>' : ""}
       ${p.visto ? '<span class="vista">VISTA</span>' : pegatina(p)}
       <span class="plastico"></span>
@@ -260,12 +260,12 @@ button{font:inherit;color:inherit}
   function pintar() {
     const pend = pelis.filter((p) => !p.visto).length;
     $("#n-pend").textContent = pend; $("#n-vist").textContent = pelis.length - pend; $("#n-todas").textContent = pelis.length;
-    $("#contador").textContent = pend === 1 ? "1 PELI POR VER" : pend + " PELIS POR VER";
+    $("#contador").textContent = pend + " POR VER";
     pintarChips();
     const lista = filtradas();
     const est = $("#estanteria");
     if (!pelis.length) {
-      est.innerHTML = `<div class="vacio"><b>La estantería está vacía</b>Pulsa «Alquilar peli» o dile a Hermes en Telegram:<br><code>guárdame Alien de 1979</code></div>`;
+      est.innerHTML = `<div class="vacio"><b>La estantería está vacía</b>Pulsa «Alquilar» o dile a Hermes en Telegram:<br><code>guárdame Alien de 1979</code></div>`;
       return;
     }
     if (!lista.length) { est.innerHTML = `<div class="vacio"><b>Nada en esta sección</b>Prueba con otra plataforma o sección.</div>`; return; }
@@ -297,7 +297,7 @@ button{font:inherit;color:inherit}
     const p = pelis[i]; if (!p) return;
     const pl = p.plataformas || {};
     const hay = (pl.suscripcion?.length || 0) + (pl.alquiler?.length || 0) + (pl.compra?.length || 0);
-    const meta = [p.anio, p.director, p.duracion ? p.duracion + " min" : "", p.nota ? "★ " + String(p.nota).replace(".", ",") : ""].filter(Boolean).join(" · ");
+    const meta = [p.tipo === "tv" ? "Serie" : "", p.anio, p.director, p.temporadas ? p.temporadas + (p.temporadas === 1 ? " temporada" : " temporadas") : "", p.duracion ? p.duracion + " min" + (p.tipo === "tv" ? "/cap." : "") : "", p.nota ? "★ " + String(p.nota).replace(".", ",") : ""].filter(Boolean).join(" · ");
     $("#hoja-ficha").innerHTML = `
       <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
       <div class="ficha">
@@ -331,12 +331,12 @@ button{font:inherit;color:inherit}
     res.innerHTML = `<div class="nada">Buscando en el almacén…</div>`;
     try {
       const r = await api("/api/buscar?q=" + encodeURIComponent(q));
-      const ids = new Set(pelis.map((p) => p.id));
+      const ids = new Set(pelis.map((p) => (p.tipo || "movie") + p.id));
       res.innerHTML = r.length ? r.map((x) => `
-        <button class="res ${ids.has(x.id) ? "ya" : ""}" data-id="${x.id}">
+        <button class="res ${ids.has(x.tipo + x.id) ? "ya" : ""}" data-id="${x.id}" data-tipo="${x.tipo}">
           ${x.poster ? `<img src="${esc(x.poster)}" alt="" loading="lazy">` : '<span class="ph"></span>'}
-          <span><b>${esc(x.titulo)}</b><small>${esc(x.anio || "s/f")}${x.titulo_original && x.titulo_original !== x.titulo ? " · " + esc(x.titulo_original) : ""}</small></span>
-          <span class="mas">${ids.has(x.id) ? "Ya está" : "+ Añadir"}</span>
+          <span><b>${esc(x.titulo)}</b><small>${x.tipo === "tv" ? "Serie · " : ""}${esc(x.anio || "s/f")}${x.titulo_original && x.titulo_original !== x.titulo ? " · " + esc(x.titulo_original) : ""}</small></span>
+          <span class="mas">${ids.has(x.tipo + x.id) ? "Ya está" : "+ Añadir"}</span>
         </button>`).join("") : `<div class="nada">No encuentro nada con ese título.</div>`;
     } catch (e) { res.innerHTML = `<div class="nada">No he podido buscar: ${esc(e.message)}</div>`; }
   }
@@ -359,7 +359,7 @@ button{font:inherit;color:inherit}
     const r = t.closest(".res");
     if (r && !r.classList.contains("ya")) {
       r.querySelector(".mas").textContent = "Añadiendo…";
-      try { const j = await api("/api/anadir", { id: +r.dataset.id }); r.classList.add("ya"); r.querySelector(".mas").textContent = "Ya está"; toast(`«${j.peli.titulo}» a la estantería`); cargar(); }
+      try { const j = await api("/api/anadir", { id: +r.dataset.id, tipo: r.dataset.tipo }); r.classList.add("ya"); r.querySelector(".mas").textContent = "Ya está"; toast(`«${j.peli.titulo}» a la estantería`); cargar(); }
       catch (err) { r.querySelector(".mas").textContent = "Error"; toast(err.message); }
     }
   });

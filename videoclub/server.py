@@ -59,7 +59,12 @@ class H(SimpleHTTPRequestHandler):
         try:
             b = self._body()
             if u.path == "/api/anadir":
-                p, nueva = vc.anadir(texto=b.get("texto"), tmdb_id=b.get("id"))
+                p, nueva = vc.anadir(texto=b.get("texto"), tmdb_id=b.get("id"), tipo=b.get("tipo"))
+                if nueva:
+                    try:
+                        vc.anadir_md(p)
+                    except Exception as e:
+                        print("Aviso: no he podido apuntarla en la lista de Hermes:", e, flush=True)
                 return self._json({"peli": p, "nueva": nueva})
             if u.path == "/api/visto":
                 vc.cambiar(b["key"], visto=bool(b.get("visto")))

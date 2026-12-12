@@ -61,24 +61,34 @@ def separar_anio(texto):
     return texto.strip(), None
 
 
-def buscar(q, anio=None):
-    params = {"query": q, "include_adult": "false"}
-    if anio:
-        params["year"] = anio
-    res = tmdb("/search/movie", **params).get("results", [])
-    if not res and anio:
-        res = tmdb("/search/movie", query=q, include_adult="false").get("results", [])
-    return [
-        {
-            "id": r["id"],
-            "titulo": r.get("title") or r.get("original_title"),
-            "titulo_original": r.get("original_title"),
-            "anio": (r.get("release_date") or "")[:4],
-            "poster": f"/img/w185{r['poster_path']}" if r.get("poster_path") else None,
-            "popularidad": r.get("popularity", 0),
-        }
-        for r in res[:10]
-    ]
+def _res(r, tipo):
+    tv = tipo == "tv"
+    fecha = (r.get("first_air_date") if tv else r.get("release_date")) or ""
+    return {
+        "id": r["id"], "tipo": tipo,
+        "titulo": (r.get("name") if tv else r.get("title")) or r.get("original_name") or r.get("original_title"),
+        "titulo_original": r.get("original_name") if tv else r.get("original_title"),
+        "anio": fecha[:4],
+        "poster": f"/img/w185{r['poster_path']}" if r.get("poster_path") else None,
+        "popularidad": r.get("popularity", 0),
+    }
+
+
+def buscar(q, anio=None, tipo=None):
+    """tipo: "movie", "tv" o None (busca las dos cosas)."""
+    if tipo in ("movie", "tv"):
+        params = {"query": q, "include_adult": "false"}
+        if anio:
+            params["year" if tipo == "movie" else "first_air_date_year"] = anio
+        res = [_res(r, tipo) for r in tmdb(f"/search/{tipo}", **params).get("results", [])]
+        if not res and anio:
+            res = [_res(r, tipo) for r in tmdb(f"/search/{tipo}", query=q, include_adult="false").get("results", [])]
+    else:
+        res = [_res(r, r["media_type"]) for r in tmdb("/search/multi", query=q, include_adult="false").get("results", [])
+               if r.get("media_type") in ("movie", "tv")]
+        if anio:
+            res = [r for r in res if r["anio"] == str(anio)] or res
+    return res[:12]
 
 
 def encontrar(pelis, texto):
@@ -92,41 +102,58 @@ def encontrar(pelis, texto):
     return cands
 
 
-def anadir(texto=None, tmdb_id=None):
-    """Añade por texto ('Alien 1979') o por id de TMDB. Devuelve (peli, nueva:bool)."""
+def _clave_de(tmdb_id, tipo):
+    return str(tmdb_id) if tipo == "movie" else f"tv-{tmdb_id}"
+
+
+def anadir(texto=None, tmdb_id=None, tipo=None, visto=False):
+    """Añade por texto ('Alien 1979', 'serie: Dark') o por id de TMDB. Devuelve (peli, nueva:bool)."""
     pelis = leer()
     if tmdb_id is None:
+        m = re.match(r"\s*(serie|series|tv|peli|pel[ií]cula|movie)\s*[:\-]\s*(.+)", texto or "", re.I)
+        if m:
+            tipo = "movie" if m.group(1).lower().startswith(("peli", "pel", "movie")) else "tv"
+            texto = m.group(2)
         titulo, anio = separar_anio(texto)
-        res = buscar(titulo, anio)
+        res = buscar(titulo, anio, tipo)
         if res:
             exactos = [r for r in res if _norm(r["titulo"]) == _norm(titulo) or _norm(r["titulo_original"]) == _norm(titulo)]
             elegido = (exactos or res)[0] if anio else max(exactos or res[:3], key=lambda r: r["popularidad"])
-            tmdb_id = elegido["id"]
+            tmdb_id, tipo = elegido["id"], elegido["tipo"]
         else:
-            p = {"key": uuid.uuid4().hex[:8], "id": None, "titulo": titulo, "titulo_original": titulo,
-                 "anio": anio or "", "visto": False, "fecha": time.strftime("%Y-%m-%d")}
+            p = {"key": uuid.uuid4().hex[:8], "id": None, "tipo": tipo or "movie", "titulo": titulo, "titulo_original": titulo,
+                 "anio": anio or "", "visto": visto, "fecha": time.strftime("%Y-%m-%d")}
             pelis.append(p)
             guardar(pelis)
             return p, True
+    tipo = tipo or "movie"
+    key = _clave_de(int(tmdb_id), tipo)
     for p in pelis:
-        if p.get("id") == int(tmdb_id):
+        if p["key"] == key:
             return p, False
-    f = ficha(int(tmdb_id))
-    p = {"key": str(tmdb_id), "id": int(tmdb_id), "titulo": f["titulo"], "titulo_original": f["titulo_original"],
-         "anio": f["anio"], "visto": False, "fecha": time.strftime("%Y-%m-%d")}
+    f = ficha(int(tmdb_id), tipo)
+    p = {"key": key, "id": int(tmdb_id), "tipo": tipo, "titulo": f["titulo"], "titulo_original": f["titulo_original"],
+         "anio": f["anio"], "visto": visto, "fecha": time.strftime("%Y-%m-%d")}
     pelis.append(p)
     guardar(pelis)
     return p, True
 
 
-def cambiar(key, **cambios):
+def cambiar(key, _md=True, **cambios):
     pelis = leer()
+    md_id = None
     for p in pelis:
         if p["key"] == key:
             p.update(cambios)
             if cambios.get("visto"):
                 p["visto_fecha"] = time.strftime("%Y-%m-%d")
+            md_id = p.get("md_id")
     guardar(pelis)
+    if _md and md_id and "visto" in cambios:
+        try:
+            marcar_md(md_id, bool(cambios["visto"]))
+        except Exception as e:
+            print("Aviso: no he podido actualizar la lista de Hermes:", e, flush=True)
 
 
 def quitar(key):
@@ -134,9 +161,10 @@ def quitar(key):
 
 
 # ---------- fichas de TMDB (con caché) ----------
-def ficha(tmdb_id, forzar=False):
+def ficha(tmdb_id, tipo="movie", forzar=False):
+    tv = tipo == "tv"
     os.makedirs(CACHE, exist_ok=True)
-    ruta = os.path.join(CACHE, f"{tmdb_id}.json")
+    ruta = os.path.join(CACHE, f"{tipo}-{tmdb_id}.json")
     try:
         with open(ruta, encoding="utf-8") as f:
             c = json.load(f)
@@ -145,7 +173,7 @@ def ficha(tmdb_id, forzar=False):
     except (FileNotFoundError, json.JSONDecodeError):
         c = None
     try:
-        d = tmdb(f"/movie/{tmdb_id}", append_to_response="credits,watch/providers")
+        d = tmdb(f"/{tipo}/{tmdb_id}", append_to_response="credits,watch/providers")
     except Exception:
         if c:
             return c  # sin conexión: usamos la ficha guardada
@@ -154,22 +182,31 @@ def ficha(tmdb_id, forzar=False):
     plat = lambda k: [{"nombre": x["provider_name"], "logo": f"/img/w92{x['logo_path']}" if x.get("logo_path") else None}
                       for x in sorted(wp.get(k, []), key=lambda x: x.get("display_priority", 99))]
     crew = (d.get("credits") or {}).get("crew", [])
+    if tv:
+        quien = ", ".join(x["name"] for x in d.get("created_by", []))
+        dur = (d.get("episode_run_time") or [None])[0]
+        temporadas = d.get("number_of_seasons")
+    else:
+        quien = ", ".join(x["name"] for x in crew if x.get("job") == "Director")
+        dur, temporadas = d.get("runtime"), None
     c = {
         "_t": time.time(),
         "id": d["id"],
-        "titulo": d.get("title") or d.get("original_title"),
-        "titulo_original": d.get("original_title"),
-        "anio": (d.get("release_date") or "")[:4],
+        "tipo": tipo,
+        "titulo": (d.get("name") if tv else d.get("title")) or d.get("original_name") or d.get("original_title"),
+        "titulo_original": d.get("original_name") if tv else d.get("original_title"),
+        "anio": ((d.get("first_air_date") if tv else d.get("release_date")) or "")[:4],
         "poster": f"/img/w342{d['poster_path']}" if d.get("poster_path") else None,
         "sinopsis": d.get("overview") or "",
-        "duracion": d.get("runtime") or None,
+        "duracion": dur or None,
+        "temporadas": temporadas,
         "generos": [g["name"] for g in d.get("genres", [])][:3],
-        "director": ", ".join(x["name"] for x in crew if x.get("job") == "Director")[:60],
+        "director": quien[:60],
         "nota": round(d.get("vote_average") or 0, 1),
         "lema": d.get("tagline") or "",
         "plataformas": {"suscripcion": plat("flatrate") + plat("free") + plat("ads"), "alquiler": plat("rent"), "compra": plat("buy")},
-        "enlace": wp.get("link") or f"https://www.themoviedb.org/movie/{d['id']}/watch?locale={PAIS}",
-        "tmdb": f"https://www.themoviedb.org/movie/{d['id']}",
+        "enlace": wp.get("link") or f"https://www.themoviedb.org/{tipo}/{d['id']}/watch?locale={PAIS}",
+        "tmdb": f"https://www.themoviedb.org/{tipo}/{d['id']}",
     }
     with open(ruta, "w", encoding="utf-8") as f:
         json.dump(c, f, ensure_ascii=False)
@@ -177,12 +214,16 @@ def ficha(tmdb_id, forzar=False):
 
 
 def estanteria():
+    try:
+        sincronizar_md()
+    except Exception as e:
+        print("Aviso: no he podido leer la lista de Hermes:", e, flush=True)
     out = []
     for p in leer():
         item = dict(p)
         if p.get("id"):
             try:
-                item.update({k: v for k, v in ficha(p["id"]).items() if k not in ("_t", "titulo", "titulo_original", "anio")})
+                item.update({k: v for k, v in ficha(p["id"], p.get("tipo", "movie")).items() if k not in ("_t", "titulo", "titulo_original", "anio")})
             except Exception:
                 pass
         out.append(item)
@@ -202,3 +243,226 @@ def imagen(tam, nombre):
             f.write(datos)
         os.replace(ruta + ".tmp", ruta)
     return ruta
+
+
+# ---------- unión con la lista en Markdown que lleva Hermes ----------
+MD_NOMBRE = re.compile(r"^pel[ií]culas.*series.*\.md$", re.I)
+ESTADO_MD = os.path.join(DIR, "importadas.json")
+_SALTAR = {"cache", "img", "node_modules", ".git", "__pycache__", "venv", ".venv", ".cache", ".npm", "proc", "sys"}
+
+
+def ruta_md():
+    """Busca el archivo de Hermes (Peliculas-y-series-por-ver.md o parecido). Se puede fijar con LISTA_MD= en .env."""
+    fijada = os.environ.get("LISTA_MD")
+    try:
+        for line in open(os.path.join(DIR, ".env"), encoding="utf-8"):
+            if line.startswith("LISTA_MD="):
+                fijada = line.split("=", 1)[1].strip()
+    except FileNotFoundError:
+        pass
+    if fijada:
+        return fijada if os.path.exists(fijada) else None
+    estado = _estado()
+    if estado.get("ruta") and os.path.exists(estado["ruta"]):
+        return estado["ruta"]
+    directa = os.path.join(os.path.dirname(DIR), "Peliculas-y-series-por-ver.md")
+    if os.path.exists(directa):
+        estado["ruta"] = directa
+        _guardar_estado(estado)
+        return directa
+    raiz = os.path.dirname(DIR)  # /root
+    hallados = []
+    for base, dirs, files in os.walk(raiz):
+        dirs[:] = [d for d in dirs if d not in _SALTAR and base.count(os.sep) - raiz.count(os.sep) < 6]
+        hallados += [os.path.join(base, f) for f in files if MD_NOMBRE.search(f)]
+    if not hallados:
+        return None
+    ruta = max(hallados, key=os.path.getmtime)
+    estado["ruta"] = ruta
+    _guardar_estado(estado)
+    return ruta
+
+
+def _estado():
+    try:
+        with open(ESTADO_MD, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def _guardar_estado(e):
+    with open(ESTADO_MD + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(e, f, ensure_ascii=False, indent=1)
+    os.replace(ESTADO_MD + ".tmp", ESTADO_MD)
+
+
+BLOQUE = re.compile(r"^\s*(?:[#>*\-]+\s*)?\**\s*([MS])-(\d+)\s*\**\s*[—–-]+\s*(.+?)\s*\**\s*$")
+
+
+def _visto_de(estado):
+    e = _norm(estado)
+    return bool(re.search(r"\bvist[ao]s?\b|\bya la vi\b|\bterminad|\bacabad", e)) and "por ver" not in e and "no vist" not in e
+
+
+def leer_md(texto):
+    """Lee el archivo de Hermes. Formato de fichas:
+         M-0006 — El profesional (Léon) / Léon: The Professional
+         Tipo: Película · Año: 1994 · ...
+         Estado: Por ver
+       Si no hay fichas, entiende también listas sencillas (-, *, 1., [ ] / [x])."""
+    lineas = texto.splitlines()
+    if any(BLOQUE.match(l) for l in lineas):
+        out, cur = [], None
+        for l in lineas:
+            m = BLOQUE.match(l)
+            if m:
+                letra, num, resto = m.groups()
+                es, _, orig = resto.partition(" / ")
+                cur = {"md_id": f"{letra}-{num}", "tipo": "tv" if letra == "S" else "movie",
+                       "titulo": re.sub(r"[*_`]+", "", es).strip(), "original": re.sub(r"[*_`]+", "", orig).strip(),
+                       "anio": None, "visto": False}
+                out.append(cur)
+                continue
+            if not cur:
+                continue
+            limpia = re.sub(r"[*_`]+", "", l).strip(" -")
+            for parte in re.split(r"\s+·\s+", limpia):
+                k, _, v = parte.partition(":")
+                k, v = _norm(k), v.strip()
+                if k == "tipo" and v:
+                    cur["tipo"] = "tv" if "serie" in _norm(v) else "movie"
+                elif k in ("ano", "anio", "year") and re.search(r"(19|20)\d\d", v):
+                    cur["anio"] = int(re.search(r"(19|20)\d\d", v).group(0))
+                elif k == "estado":
+                    cur["visto"] = _visto_de(v)
+        for e in out:
+            base = e["original"] or e["titulo"]
+            e["texto"] = f"{base} {e['anio']}" if e["anio"] else base
+            e["alternativo"] = f"{e['titulo']} {e['anio']}" if e["anio"] else e["titulo"]
+        return out
+    # --- listas sencillas ---
+    tipo, out = None, []
+    for raw in lineas:
+        line = raw.strip()
+        h = re.match(r"#{1,6}\s*(.+)", line)
+        if h:
+            t = _norm(h.group(1))
+            tipo = "tv" if "serie" in t else "movie" if re.search(r"\bpel|film|cine|movie", t) else tipo
+            continue
+        m = re.match(r"(?:[-*+]|\d+[.)])\s+(.*)", line)
+        if not m:
+            continue
+        item, visto = m.group(1), False
+        c = re.match(r"\[([ xX✓✔])\]\s*(.*)", item)
+        if c:
+            visto, item = c.group(1).strip() != "", c.group(2)
+        if re.search(r"~~.+~~|✅|✔|\(vist[ao]\)", item, re.I):
+            visto = True
+        item = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", item)
+        item = re.sub(r"[*_~`]+", "", item)
+        item = re.split(r"\s+[—–-]\s+|\s*→", item)[0]
+        anio = re.search(r"\((19|20)\d\d\)", item)
+        item = re.sub(r"\s*\([^)]*\)", "", item).strip(" .,:;-")
+        if anio:
+            item += " " + anio.group(0)[1:-1]
+        if 1 < len(item) < 120:
+            out.append({"md_id": "L:" + _norm(item), "texto": item, "alternativo": None, "tipo": tipo, "visto": visto})
+    return out
+
+
+def sincronizar_md():
+    """La lista de Hermes manda: lo nuevo aparece en la estantería y los cambios de «Estado» se copian."""
+    ruta = ruta_md()
+    if not ruta:
+        return 0
+    estado = _estado()
+    mtime = os.path.getmtime(ruta)
+    if estado.get("mtime") == mtime and estado.get("ruta") == ruta:
+        return 0
+    ids = estado.get("ids", {})        # md_id -> key de la estantería
+    vistos = estado.get("vistos", {})  # md_id -> último estado leído del archivo
+    nuevas, completo = 0, True
+    for e in leer_md(open(ruta, encoding="utf-8", errors="ignore").read()):
+        mid = e["md_id"]
+        if mid in ids:
+            if vistos.get(mid) != e["visto"]:
+                cambiar(ids[mid], _md=False, visto=e["visto"])
+                vistos[mid] = e["visto"]
+            continue
+        try:
+            p, nueva = anadir(e["texto"], tipo=e["tipo"], visto=e["visto"])
+            if not p.get("id") and e.get("alternativo") and e["alternativo"] != e["texto"]:
+                quitar(p["key"])
+                p, nueva = anadir(e["alternativo"], tipo=e["tipo"], visto=e["visto"])
+        except Exception:
+            completo = False
+            break  # sin conexión: se reintenta la próxima vez
+        if not p.get("id"):
+            cambiar(p["key"], _md=False, titulo=e.get("titulo") or p["titulo"])
+        cambiar(p["key"], _md=False, md_id=mid)
+        ids[mid], vistos[mid] = p["key"], e["visto"]
+        nuevas += int(nueva)
+    if completo:
+        estado["mtime"] = mtime
+    estado.update({"ruta": ruta, "ids": ids, "vistos": vistos})
+    _guardar_estado(estado)
+    return nuevas
+
+
+def _escribir_md(nuevo_texto, ruta):
+    with open(ruta + ".tmp", "w", encoding="utf-8") as f:
+        f.write(nuevo_texto)
+    os.replace(ruta + ".tmp", ruta)
+    e = _estado()
+    e["mtime"] = os.path.getmtime(ruta)
+    _guardar_estado(e)
+
+
+def marcar_md(md_id, visto):
+    """Al marcar vista/pendiente en la app, también cambia «Estado:» en el archivo de Hermes."""
+    ruta = ruta_md()
+    if not ruta or not md_id or md_id.startswith("L:"):
+        return
+    lineas = open(ruta, encoding="utf-8", errors="ignore").read().split("\n")
+    dentro = False
+    for i, l in enumerate(lineas):
+        m = BLOQUE.match(l)
+        if m:
+            dentro = f"{m.group(1)}-{m.group(2)}" == md_id
+            continue
+        if dentro and re.match(r"\s*[-*]*\s*\**estado\**\s*:", l, re.I):
+            pref = re.match(r"(\s*[-*]*\s*\**estado\**\s*:\s*)", l, re.I).group(1)
+            lineas[i] = pref + ("Visto" if visto else "Por ver")
+            _escribir_md("\n".join(lineas), ruta)
+            e = _estado()
+            e.setdefault("vistos", {})[md_id] = visto
+            _guardar_estado(e)
+            return
+
+
+def anadir_md(p):
+    """Lo que añades desde la app también se apunta en el archivo de Hermes, con su mismo formato."""
+    ruta = ruta_md()
+    if not ruta:
+        return
+    texto = open(ruta, encoding="utf-8", errors="ignore").read()
+    if not any(BLOQUE.match(l) for l in texto.splitlines()):
+        return
+    letra = "S" if p.get("tipo") == "tv" else "M"
+    nums = [int(m.group(2)) for l in texto.splitlines() for m in [BLOQUE.match(l)] if m and m.group(1) == letra]
+    mid = f"{letra}-{(max(nums) + 1 if nums else 1):04d}"
+    f = ficha(p["id"], p.get("tipo", "movie")) if p.get("id") else {}
+    cab = p["titulo"] + (f" / {p['titulo_original']}" if p.get("titulo_original") and p["titulo_original"] != p["titulo"] else "")
+    bloque = [f"{mid} — {cab}",
+              f"Tipo: {'Serie' if letra == 'S' else 'Película'}" + (f" · Año: {p['anio']}" if p.get("anio") else ""),
+              *([f"Géneros: {', '.join(f['generos'])}"] if f.get("generos") else []),
+              *([f"{'Creación' if letra == 'S' else 'Dirección'}: {f['director']}"] if f.get("director") else []),
+              "Estado: " + ("Visto" if p.get("visto") else "Por ver"),
+              "Añadida desde: Videoclub"]
+    _escribir_md(texto.rstrip("\n") + "\n\n" + "\n".join(bloque) + "\n", ruta)
+    e = _estado()
+    e.setdefault("ids", {})[mid] = p["key"]
+    e.setdefault("vistos", {})[mid] = bool(p.get("visto"))
+    _guardar_estado(e)
+    cambiar(p["key"], _md=False, md_id=mid)

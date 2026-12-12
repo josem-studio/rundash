@@ -15,7 +15,7 @@ import vc
 
 def plataformas(p):
     try:
-        f = vc.ficha(p["id"]) if p.get("id") else None
+        f = vc.ficha(p["id"], p.get("tipo", "movie")) if p.get("id") else None
     except Exception:
         return "no he podido consultar TMDB ahora mismo"
     if not f:
@@ -48,7 +48,10 @@ def main(a):
     if cmd in ("add", "añadir", "anadir"):
         if not resto:
             sys.exit("Dime el título.")
+        vc.sincronizar_md()
         p, nueva = vc.anadir(resto)
+        if nueva:
+            vc.anadir_md(p)
         if not nueva:
             print(f"«{p['titulo']}» ({p['anio']}) ya estaba en la estantería.")
         elif p.get("id"):
@@ -56,6 +59,7 @@ def main(a):
         else:
             print(f"Guardada «{p['titulo']}», pero no la encuentro en TMDB: revisa el título o añade el año.")
     elif cmd in ("list", "lista"):
+        vc.sincronizar_md()
         pelis = vc.leer()
         if resto != "todas":
             pelis = [p for p in pelis if not p.get("visto")]
