@@ -1,0 +1,6 @@
+.env
+pelis.json
+pelis.json.tmp
+cache/
+img/
+__pycache__/
