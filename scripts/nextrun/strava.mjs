@@ -8,7 +8,11 @@ export async function fetchAnswer() {
     const { readFile } = await import("node:fs/promises");
     return { answer: JSON.parse(await readFile(process.env.TEST_ANSWER, "utf8")), rotated: false };
   }
-  const { STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN } = process.env;
+  // Limpia espacios, comillas o un "NOMBRE=" pegado por error delante del valor.
+  const clean = (v, k) => String(v || "").trim().replace(new RegExp("^" + k + "\\s*="), "").trim().replace(/^["']|["']$/g, "");
+  const STRAVA_CLIENT_ID = clean(process.env.STRAVA_CLIENT_ID, "STRAVA_CLIENT_ID");
+  const STRAVA_CLIENT_SECRET = clean(process.env.STRAVA_CLIENT_SECRET, "STRAVA_CLIENT_SECRET");
+  const STRAVA_REFRESH_TOKEN = clean(process.env.STRAVA_REFRESH_TOKEN, "STRAVA_REFRESH_TOKEN");
   if (!STRAVA_CLIENT_ID || !STRAVA_CLIENT_SECRET || !STRAVA_REFRESH_TOKEN) {
     throw new Error("Faltan los secretos STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET o STRAVA_REFRESH_TOKEN.");
   }
@@ -18,7 +22,10 @@ export async function fetchAnswer() {
     body: new URLSearchParams({ client_id: STRAVA_CLIENT_ID, client_secret: STRAVA_CLIENT_SECRET, grant_type: "refresh_token", refresh_token: STRAVA_REFRESH_TOKEN }),
   });
   const t = await tok.json().catch(() => ({}));
-  if (!tok.ok || !t.access_token) throw new Error("Strava rechazó el token (HTTP " + tok.status + "). Repite la autorización y actualiza STRAVA_REFRESH_TOKEN.");
+  if (!tok.ok || !t.access_token) {
+    const why = (t.errors || []).map((e) => `${e.resource}.${e.field}: ${e.code}`).join(", ") || t.message || "";
+    throw new Error("Strava rechazó la renovación (HTTP " + tok.status + ") " + why);
+  }
   const rotated = !!(t.refresh_token && t.refresh_token !== STRAVA_REFRESH_TOKEN);
   if (rotated) console.warn("::warning::Strava ha cambiado el refresh token: actualiza el secreto STRAVA_REFRESH_TOKEN.");
 
