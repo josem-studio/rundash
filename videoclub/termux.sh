@@ -2,7 +2,7 @@
 # Videoclub · instala o actualiza la app en Debian y la deja funcionando (también al reiniciar el móvil).
 B=https://raw.githubusercontent.com/josem-studio/rundash/main/videoclub
 echo "Descargando el videoclub..."
-proot-distro login debian --isolated -- bash -c "set -e; mkdir -p /root/videoclub/web; for f in vc.py peli.py server.py web/index.html; do curl -fsSL $B/\$f -o /root/videoclub/\$f; done; chmod +x /root/videoclub/peli.py; test -f /root/videoclub/.env || echo 'AVISO: falta la clave de TMDB en /root/videoclub/.env'" || { echo "ERROR descargando"; exit 1; }
+proot-distro login debian --isolated -- bash -c "set -e; mkdir -p /root/videoclub/web; for f in vc.py peli.py server.py web/index.html web/manifest.json web/icono-192.png web/icono-512.png; do curl -fsSL $B/\$f -o /root/videoclub/\$f; done; chmod +x /root/videoclub/peli.py; test -f /root/videoclub/.env || echo 'AVISO: falta la clave de TMDB en /root/videoclub/.env'" || { echo "ERROR descargando"; exit 1; }
 
 ARRANQUE="proot-distro login debian --isolated -- bash -c 'cd /root/videoclub && exec python3 server.py'"
 tmux kill-session -t videoclub 2>/dev/null
