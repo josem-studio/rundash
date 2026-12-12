@@ -35,7 +35,8 @@ class H(SimpleHTTPRequestHandler):
             if u.path == "/api/buscar":
                 q = urllib.parse.parse_qs(u.query).get("q", [""])[0].strip()
                 t, anio = vc.separar_anio(q)
-                return self._json(vc.buscar(t, anio) if t else [])
+                tipo = urllib.parse.parse_qs(u.query).get("tipo", [""])[0] or None
+                return self._json(vc.buscar(t, anio, tipo if tipo in ("movie", "tv", "game") else None) if t else [])
             if u.path.startswith("/img/"):
                 _, _, tam, nombre = u.path.split("/", 3)
                 ruta = vc.imagen(tam, nombre)

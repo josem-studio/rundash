@@ -33,6 +33,23 @@ def tmdb(ruta, **params):
         return json.load(r)
 
 
+STEAM = os.environ.get("STEAM_BASE", "https://store.steampowered.com")
+STEAM_IMG = [
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{id}/library_600x900.jpg",
+    "https://steamcdn-a.akamaihd.net/steam/apps/{id}/library_600x900.jpg",
+    "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{id}/header.jpg",
+]
+if os.environ.get("STEAM_IMG"):
+    STEAM_IMG = [os.environ["STEAM_IMG"]]
+
+
+def steam(ruta, **params):
+    url = f"{STEAM}{ruta}?{urllib.parse.urlencode({'l': 'spanish', 'cc': 'ES', **params})}"
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0 Videoclub"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.load(r)
+
+
 def _norm(s):
     s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
@@ -75,7 +92,11 @@ def _res(r, tipo):
 
 
 def buscar(q, anio=None, tipo=None):
-    """tipo: "movie", "tv" o None (busca las dos cosas)."""
+    """tipo: "movie", "tv", "game" (Steam) o None (películas y series)."""
+    if tipo == "game":
+        items = steam("/api/storesearch/", term=q).get("items", [])
+        return [{"id": it["id"], "tipo": "game", "titulo": it["name"], "titulo_original": it["name"], "anio": "",
+                 "poster": f"/img/steam/{it['id']}.jpg", "popularidad": 0} for it in items[:12]]
     if tipo in ("movie", "tv"):
         params = {"query": q, "include_adult": "false"}
         if anio:
@@ -103,22 +124,24 @@ def encontrar(pelis, texto):
 
 
 def _clave_de(tmdb_id, tipo):
-    return str(tmdb_id) if tipo == "movie" else f"tv-{tmdb_id}"
+    return str(tmdb_id) if tipo == "movie" else f"{tipo}-{tmdb_id}"
 
 
 def anadir(texto=None, tmdb_id=None, tipo=None, visto=False):
     """Añade por texto ('Alien 1979', 'serie: Dark') o por id de TMDB. Devuelve (peli, nueva:bool)."""
     pelis = leer()
     if tmdb_id is None:
-        m = re.match(r"\s*(serie|series|tv|peli|pel[ií]cula|movie)\s*[:\-]\s*(.+)", texto or "", re.I)
+        m = re.match(r"\s*(serie|series|tv|peli|pel[ií]cula|movie|juego|videojuego|game|anime)\s*[:\-]\s*(.+)", texto or "", re.I)
         if m:
-            tipo = "movie" if m.group(1).lower().startswith(("peli", "pel", "movie")) else "tv"
+            w = m.group(1).lower()
+            tipo = ("game" if w in ("juego", "videojuego", "game") else None if w == "anime"
+                    else "movie" if w.startswith(("peli", "pel", "movie")) else "tv")
             texto = m.group(2)
         titulo, anio = separar_anio(texto)
         res = buscar(titulo, anio, tipo)
         if res:
             exactos = [r for r in res if _norm(r["titulo"]) == _norm(titulo) or _norm(r["titulo_original"]) == _norm(titulo)]
-            elegido = (exactos or res)[0] if anio else max(exactos or res[:3], key=lambda r: r["popularidad"])
+            elegido = (exactos or res)[0] if anio or tipo == "game" else max(exactos or res[:3], key=lambda r: r["popularidad"])
             tmdb_id, tipo = elegido["id"], elegido["tipo"]
         else:
             p = {"key": uuid.uuid4().hex[:8], "id": None, "tipo": tipo or "movie", "titulo": titulo, "titulo_original": titulo,
@@ -168,11 +191,16 @@ def ficha(tmdb_id, tipo="movie", forzar=False):
     try:
         with open(ruta, encoding="utf-8") as f:
             c = json.load(f)
-        if not forzar and time.time() - c.get("_t", 0) < FRESCO:
+        if not forzar and "categoria" in c and time.time() - c.get("_t", 0) < FRESCO:
             return c
     except (FileNotFoundError, json.JSONDecodeError):
         c = None
     try:
+        if tipo == "game":
+            c = _ficha_juego(tmdb_id)
+            with open(ruta, "w", encoding="utf-8") as f:
+                json.dump(c, f, ensure_ascii=False)
+            return c
         d = tmdb(f"/{tipo}/{tmdb_id}", append_to_response="credits,watch/providers")
     except Exception:
         if c:
@@ -189,10 +217,14 @@ def ficha(tmdb_id, tipo="movie", forzar=False):
     else:
         quien = ", ".join(x["name"] for x in crew if x.get("job") == "Director")
         dur, temporadas = d.get("runtime"), None
+    japones = d.get("original_language") == "ja" or "JP" in (d.get("origin_country") or []) or any(
+        x.get("iso_3166_1") == "JP" for x in d.get("production_countries", []))
+    anime = japones and any(g.get("id") == 16 for g in d.get("genres", []))
     c = {
         "_t": time.time(),
         "id": d["id"],
         "tipo": tipo,
+        "categoria": "anime" if anime else "serie" if tv else "pelicula",
         "titulo": (d.get("name") if tv else d.get("title")) or d.get("original_name") or d.get("original_title"),
         "titulo_original": d.get("original_name") if tv else d.get("original_title"),
         "anio": ((d.get("first_air_date") if tv else d.get("release_date")) or "")[:4],
@@ -213,6 +245,33 @@ def ficha(tmdb_id, tipo="movie", forzar=False):
     return c
 
 
+def _ficha_juego(app_id):
+    d = steam("/api/appdetails", appids=app_id).get(str(app_id), {})
+    if not d.get("success"):
+        raise RuntimeError("Steam no tiene ese juego")
+    d = d["data"]
+    precio = "Gratis" if d.get("is_free") else (d.get("price_overview") or {}).get("final_formatted", "")
+    so = [n for k, n in (("windows", "PC"), ("mac", "Mac"), ("linux", "Linux")) if (d.get("platforms") or {}).get(k)]
+    anio = re.search(r"(19|20)\d\d", (d.get("release_date") or {}).get("date", ""))
+    sinopsis = re.sub(r"<[^>]+>", "", d.get("short_description") or "")
+    return {
+        "_t": time.time(), "id": app_id, "tipo": "game", "categoria": "juego",
+        "titulo": d.get("name"), "titulo_original": d.get("name"), "anio": anio.group(0) if anio else "",
+        "poster": f"/img/steam/{app_id}.jpg",
+        "sinopsis": sinopsis.replace("&quot;", '"').replace("&amp;", "&"),
+        "duracion": None, "temporadas": None,
+        "generos": [g["description"] for g in d.get("genres", [])][:3],
+        "director": ", ".join(d.get("developers", []))[:60],
+        "nota": round(((d.get("metacritic") or {}).get("score") or 0) / 10, 1),
+        "lema": "", "sistemas": so,
+        "plataformas": {"suscripcion": [], "alquiler": [],
+                        "compra": [{"nombre": "Steam" + (f" · {precio}" if precio else ""), "logo": None}]},
+        "precio": precio,
+        "enlace": f"https://store.steampowered.com/app/{app_id}/",
+        "tmdb": None,
+    }
+
+
 def estanteria():
     try:
         sincronizar_md()
@@ -226,12 +285,34 @@ def estanteria():
                 item.update({k: v for k, v in ficha(p["id"], p.get("tipo", "movie")).items() if k not in ("_t", "titulo", "titulo_original", "anio")})
             except Exception:
                 pass
+        item.setdefault("categoria", {"tv": "serie", "game": "juego"}.get(p.get("tipo"), "pelicula"))
         out.append(item)
     return out
 
 
 def imagen(tam, nombre):
     """Descarga una vez cada portada o logo y luego la sirve desde el Redmi."""
+    if tam == "steam":
+        m = re.fullmatch(r"(\d+)\.jpg", nombre)
+        if not m:
+            return None
+        os.makedirs(os.path.join(IMG, "steam"), exist_ok=True)
+        ruta = os.path.join(IMG, "steam", nombre)
+        if not os.path.exists(ruta):
+            for plantilla in STEAM_IMG:
+                try:
+                    req = urllib.request.Request(plantilla.format(id=m.group(1)), headers={"User-Agent": "Mozilla/5.0"})
+                    with urllib.request.urlopen(req, timeout=20) as r:
+                        datos = r.read()
+                    break
+                except Exception:
+                    datos = None
+            if not datos:
+                return None
+            with open(ruta + ".tmp", "wb") as f:
+                f.write(datos)
+            os.replace(ruta + ".tmp", ruta)
+        return ruta
     if tam not in ("w92", "w185", "w342", "w500") or not re.fullmatch(r"[A-Za-z0-9_\-]+\.(jpg|png|svg|webp)", nombre):
         return None
     os.makedirs(os.path.join(IMG, tam), exist_ok=True)
@@ -297,7 +378,7 @@ def _guardar_estado(e):
     os.replace(ESTADO_MD + ".tmp", ESTADO_MD)
 
 
-BLOQUE = re.compile(r"^\s*(?:[#>*\-]+\s*)?\**\s*([MS])-(\d+)\s*\**\s*[—–-]+\s*(.+?)\s*\**\s*$")
+BLOQUE = re.compile(r"^\s*(?:[#>*\-]+\s*)?\**\s*([MSAJ])-(\d+)\s*\**\s*[—–-]+\s*(.+?)\s*\**\s*$")
 
 
 def _visto_de(estado):
@@ -319,7 +400,7 @@ def leer_md(texto):
             if m:
                 letra, num, resto = m.groups()
                 es, _, orig = resto.partition(" / ")
-                cur = {"md_id": f"{letra}-{num}", "tipo": "tv" if letra == "S" else "movie",
+                cur = {"md_id": f"{letra}-{num}", "tipo": {"S": "tv", "J": "game", "A": None}.get(letra, "movie"),
                        "titulo": re.sub(r"[*_`]+", "", es).strip(), "original": re.sub(r"[*_`]+", "", orig).strip(),
                        "anio": None, "visto": False}
                 out.append(cur)
@@ -331,7 +412,9 @@ def leer_md(texto):
                 k, _, v = parte.partition(":")
                 k, v = _norm(k), v.strip()
                 if k == "tipo" and v:
-                    cur["tipo"] = "tv" if "serie" in _norm(v) else "movie"
+                    nv = _norm(v)
+                    cur["tipo"] = ("game" if "juego" in nv or "game" in nv else "tv" if "serie" in nv
+                                   else None if "anime" in nv else "movie")
                 elif k in ("ano", "anio", "year") and re.search(r"(19|20)\d\d", v):
                     cur["anio"] = int(re.search(r"(19|20)\d\d", v).group(0))
                 elif k == "estado":
@@ -449,15 +532,15 @@ def anadir_md(p):
     texto = open(ruta, encoding="utf-8", errors="ignore").read()
     if not any(BLOQUE.match(l) for l in texto.splitlines()):
         return
-    letra = "S" if p.get("tipo") == "tv" else "M"
+    letra = {"tv": "S", "game": "J"}.get(p.get("tipo"), "M")
     nums = [int(m.group(2)) for l in texto.splitlines() for m in [BLOQUE.match(l)] if m and m.group(1) == letra]
     mid = f"{letra}-{(max(nums) + 1 if nums else 1):04d}"
     f = ficha(p["id"], p.get("tipo", "movie")) if p.get("id") else {}
     cab = p["titulo"] + (f" / {p['titulo_original']}" if p.get("titulo_original") and p["titulo_original"] != p["titulo"] else "")
     bloque = [f"{mid} — {cab}",
-              f"Tipo: {'Serie' if letra == 'S' else 'Película'}" + (f" · Año: {p['anio']}" if p.get("anio") else ""),
+              f"Tipo: {({'S': 'Serie', 'J': 'Juego'}).get(letra, 'Película')}" + (" · Anime" if f.get("categoria") == "anime" else "") + (f" · Año: {p['anio']}" if p.get("anio") else ""),
               *([f"Géneros: {', '.join(f['generos'])}"] if f.get("generos") else []),
-              *([f"{'Creación' if letra == 'S' else 'Dirección'}: {f['director']}"] if f.get("director") else []),
+              *([f"{({'S': 'Creación', 'J': 'Estudio'}).get(letra, 'Dirección')}: {f['director']}"] if f.get("director") else []),
               "Estado: " + ("Visto" if p.get("visto") else "Por ver"),
               "Añadida desde: Videoclub"]
     _escribir_md(texto.rstrip("\n") + "\n\n" + "\n".join(bloque) + "\n", ruta)

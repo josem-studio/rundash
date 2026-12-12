@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Comando para Hermes (o para ti) que gestiona la estantería del videoclub.
 
-  python3 /root/videoclub/peli.py add "Alien 1979"     añade una peli (el año es opcional)
+  python3 /root/videoclub/peli.py add "Alien 1979"     añade una peli o serie (el año es opcional)
+  python3 /root/videoclub/peli.py add "juego: Hades"   añade un videojuego (Steam)
   python3 /root/videoclub/peli.py list                 pendientes de ver
   python3 /root/videoclub/peli.py list todas           todas, también las vistas
   python3 /root/videoclub/peli.py visto "Alien"        la marca como vista
@@ -20,6 +21,8 @@ def plataformas(p):
         return "no he podido consultar TMDB ahora mismo"
     if not f:
         return "sin datos de plataformas"
+    if f.get("categoria") == "juego":
+        return "en Steam" + (f" ({f['precio']})" if f.get("precio") else "")
     pl = f["plataformas"]
     partes = []
     if pl["suscripcion"]:

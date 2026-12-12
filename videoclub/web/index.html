@@ -3,162 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#120b14">
+<meta name="theme-color" content="#0d0a12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Videoclub">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Videoclub</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120b14'/%3E%3Crect x='10' y='18' width='44' height='28' rx='4' fill='%23ff3d8b'/%3E%3Ccircle cx='24' cy='32' r='6' fill='%23120b14'/%3E%3Ccircle cx='40' cy='32' r='6' fill='%23120b14'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23120b14'/%3E%3Crect x='10' y='18' width='44' height='28' rx='4' fill='%23ff3d8b'/%3E%3Ccircle cx='24' cy='32' r='6' fill='%23120b14'/%3E%3Ccircle cx='40' cy='32' r='6' fill='%23120b14'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317338f'/%3E%3Crect x='14' y='10' width='16' height='26' rx='2' fill='%23ff4f7b'/%3E%3Crect x='34' y='10' width='16' height='26' rx='2' fill='%2338d1ff'/%3E%3Crect x='8' y='38' width='48' height='6' rx='2' fill='%23ffcc1a'/%3E%3Crect x='14' y='46' width='16' height='10' rx='2' fill='%23fff'/%3E%3Crect x='34' y='46' width='16' height='10' rx='2' fill='%23ffcc1a'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2317338f'/%3E%3Crect x='14' y='10' width='16' height='26' rx='2' fill='%23ff4f7b'/%3E%3Crect x='34' y='10' width='16' height='26' rx='2' fill='%2338d1ff'/%3E%3Crect x='8' y='38' width='48' height='6' rx='2' fill='%23ffcc1a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --noche:#120b14; --pared:#1c1220; --pared2:#24172a;
-  --neon:#ff3d8b; --neon2:#36e2ff; --amarillo:#ffd23f; --verde:#3dff9a;
-  --madera:#6b3f22; --madera2:#8a5530; --madera3:#3e2312;
-  --papel:#f4ecd8; --tinta:#1a1210; --sub:#c8b9c9; --mut:#8d7c90;
+  --noche:#0d0a12; --suelo:#1a1420;
+  --azul:#17338f; --azul2:#1f44b8; --azul3:#0f2468; --azulfondo:#122a78;
+  --amarillo:#ffcc1a; --amarillo2:#ffe066; --amarillo3:#c99a00;
+  --neon:#ff4f7b; --cian:#38d1ff;
+  --papel:#f6f1e7; --tinta:#14110f; --sub:#c3bccb; --mut:#8a8294;
   --fu:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --fd:"Archivo Black","Archivo",Impact,sans-serif;
   --fn:"Monoton","Archivo Black",Impact,sans-serif;
-  --fm:"VT323",ui-monospace,Menlo,monospace;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--noche);color:var(--papel);font:400 15px/1.45 var(--fu);-webkit-font-smoothing:antialiased}
 body{min-height:100vh;background:
-  radial-gradient(120% 60% at 50% -10%,rgba(255,61,139,.16),transparent 60%),
-  repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 120px),
-  linear-gradient(180deg,var(--pared2),var(--noche) 70%)}
+  radial-gradient(90% 50% at 50% 0%,rgba(255,79,123,.13),transparent 65%),
+  linear-gradient(180deg,#191321 0%,var(--noche) 55%,var(--suelo) 100%)}
 button{font:inherit;color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 14px 110px}
+.wrap{max-width:1240px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 14px 120px}
 
-/* ---------- rótulo de neón ---------- */
-.rotulo{text-align:center;padding:10px 0 6px}
-.rotulo h1{margin:0;font:400 clamp(38px,10vw,84px)/1 var(--fn);letter-spacing:.04em;color:#ffe3ef;
-  text-shadow:0 0 4px #fff,0 0 12px var(--neon),0 0 28px var(--neon),0 0 54px var(--neon)}
-.rotulo p{margin:10px 0 0;font:400 22px/1 var(--fm);letter-spacing:.12em;color:var(--neon2);text-shadow:0 0 10px rgba(54,226,255,.7)}
-@media (prefers-reduced-motion:no-preference){.rotulo h1{animation:parpadeo 7s infinite}}
-@keyframes parpadeo{0%,92%,100%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.7}97%{opacity:1}}
+/* ---------- rótulo ---------- */
+.rotulo{text-align:center;padding:8px 0 2px}
+.rotulo h1{margin:0;font:400 clamp(36px,9.5vw,78px)/1 var(--fn);letter-spacing:.04em;color:#ffe4ec;
+  text-shadow:0 0 4px #fff,0 0 12px var(--neon),0 0 28px var(--neon),0 0 52px var(--neon)}
+.rotulo p{margin:8px 0 0;font:700 12px var(--fu);letter-spacing:.32em;text-transform:uppercase;color:var(--cian);text-shadow:0 0 10px rgba(56,209,255,.6)}
+@media (prefers-reduced-motion:no-preference){.rotulo h1{animation:parpadeo 8s infinite}}
+@keyframes parpadeo{0%,93%,100%{opacity:1}94%{opacity:.6}95%{opacity:1}97%{opacity:.75}98%{opacity:1}}
 
-/* ---------- carteles de sección ---------- */
-.mostrador{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0 6px}
-.cartel{border:2px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);border-radius:10px;padding:9px 14px;min-height:42px;
-  font:700 13px var(--fu);letter-spacing:.06em;text-transform:uppercase;color:var(--sub);cursor:pointer;transition:all .2s}
-.cartel b{font-family:var(--fm);font-size:19px;font-weight:400;margin-left:6px;color:var(--amarillo)}
-.cartel:hover{color:#fff;border-color:rgba(255,255,255,.3)}
-.cartel.on{color:var(--noche);background:var(--amarillo);border-color:var(--amarillo)}
-.cartel.on b{color:var(--noche)}
-.cartel:focus-visible,.cinta:focus-visible,.btn:focus-visible{outline:3px solid var(--neon2);outline-offset:3px}
-.donde{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 2px 4px;justify-content:center;flex-wrap:wrap}
-.donde::-webkit-scrollbar{display:none}
-.chip{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);
-  border-radius:999px;padding:5px 12px 5px 6px;min-height:36px;font:600 12.5px var(--fu);color:var(--sub);cursor:pointer}
+/* ---------- pestañas de sección ---------- */
+.secciones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px auto 0;max-width:720px}
+.seccion{position:relative;border:0;cursor:pointer;min-height:58px;padding:8px 6px 7px;border-radius:10px;
+  background:var(--azul);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),0 6px 14px rgba(0,0,0,.4);transition:transform .15s,background .2s}
+.seccion .t{display:block;font:800 13.5px/1.1 var(--fu);letter-spacing:.06em;text-transform:uppercase}
+.seccion .n{display:block;font:400 11.5px var(--fu);color:rgba(255,255,255,.7);margin-top:4px}
+.seccion:hover{transform:translateY(-2px)}
+.seccion.on{background:var(--amarillo);color:var(--tinta);box-shadow:0 0 0 3px rgba(255,204,26,.25),0 8px 18px rgba(0,0,0,.45)}
+.seccion.on .n{color:rgba(0,0,0,.6)}
+@media (max-width:420px){.seccion .t{font-size:12px;letter-spacing:.03em}}
+
+.filtros{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:14px 0 0}
+.estado{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.estado button{border:0;background:transparent;color:var(--sub);font:600 13px var(--fu);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:38px}
+.estado button b{font-weight:800;margin-left:4px;color:var(--amarillo)}
+.estado button.on{background:#fff;color:var(--tinta)}.estado button.on b{color:var(--azul)}
+.donde{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px 2px 0}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);
+  border-radius:999px;padding:4px 12px 4px 5px;min-height:34px;font:600 12.5px var(--fu);color:var(--sub);cursor:pointer}
 .chip img{width:24px;height:24px;border-radius:6px}
 .chip.sin{padding-left:12px}
-.chip.on{background:#fff;color:var(--noche);border-color:#fff}
+.chip.on{background:#fff;color:var(--tinta);border-color:#fff}
+.seccion:focus-visible,.caja-alq:focus-visible,.btn:focus-visible,.chip:focus-visible,.estado button:focus-visible{outline:3px solid var(--cian);outline-offset:3px}
 
-/* ---------- estanterías ---------- */
-.estanteria{margin-top:22px;padding:18px 14px 4px;border-radius:14px;
-  background:linear-gradient(180deg,#2a1810,#1a0e08);box-shadow:inset 0 0 0 6px var(--madera3),inset 0 0 40px rgba(0,0,0,.8),0 20px 50px rgba(0,0,0,.6)}
-.balda{position:relative;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:12px;align-items:end;padding:0 4px 26px;margin-bottom:22px}
-.balda::after{content:"";position:absolute;left:-14px;right:-14px;bottom:0;height:20px;border-radius:2px;
-  background:linear-gradient(180deg,var(--madera2),var(--madera) 45%,var(--madera3));box-shadow:0 10px 18px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.18)}
-.balda::before{content:"";position:absolute;left:-14px;right:-14px;bottom:20px;height:16px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.5))}
-.etiqueta-balda{grid-column:1/-1;justify-self:start;font:400 18px var(--fm);letter-spacing:.1em;color:var(--amarillo);
-  background:rgba(0,0,0,.5);border:1px dashed rgba(255,210,63,.5);padding:1px 10px;border-radius:4px;margin-bottom:2px}
+/* ---------- muebles expositores ---------- */
+.tienda{display:grid;grid-template-columns:repeat(var(--muebles,1),minmax(0,1fr));gap:18px;margin-top:24px;align-items:start}
+.mueble{position:relative;padding:14px 14px 0;border-radius:6px 6px 0 0;background:var(--azul);
+  box-shadow:inset 0 0 0 2px var(--azul2),inset 0 2px 0 rgba(255,255,255,.18),0 24px 40px rgba(0,0,0,.55)}
+.mueble::before{content:"";position:absolute;inset:14px 14px 30px;border-radius:2px;background:linear-gradient(180deg,var(--azulfondo),#0d2063);box-shadow:inset 0 6px 16px rgba(0,0,0,.45)}
+.mueble::after{content:"";position:absolute;inset:14px 14px 30px;pointer-events:none;border-radius:2px;
+  background:linear-gradient(115deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.02) 18%,transparent 30%,transparent 70%,rgba(255,255,255,.05) 85%,transparent 100%)}
+.balda{position:relative;z-index:1;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:8px;align-items:end;padding:14px 8px 0}
+.liston{position:relative;z-index:2;height:14px;margin:-6px -4px 0;border-radius:2px;
+  background:linear-gradient(180deg,var(--amarillo2) 0,var(--amarillo) 35%,var(--amarillo3) 100%);box-shadow:0 6px 10px rgba(0,0,0,.45)}
+.zocalo{position:relative;z-index:1;height:30px;margin:14px -14px 0;background:linear-gradient(180deg,var(--azul2),var(--azul3));border-top:3px solid var(--azul3)}
+.mueble>.balda:first-of-type{padding-top:30px}
+.cartela{position:absolute;z-index:3;top:6px;left:22px;font:800 11px var(--fu);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--tinta);background:var(--amarillo);padding:4px 10px;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 
-/* ---------- cintas VHS ---------- */
-.cinta{position:relative;display:block;width:100%;aspect-ratio:104/186;border:0;padding:0;background:#0b0b0b;border-radius:4px 4px 2px 2px;cursor:pointer;
-  box-shadow:0 2px 0 #000,0 8px 16px rgba(0,0,0,.55);transform-origin:50% 100%;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
-.cinta:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 2px 0 #000,0 18px 26px rgba(0,0,0,.6)}
-.cinta:active{transform:translateY(-2px) scale(.98)}
-.cinta .tapa{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:#151015}
-.cinta img.portada{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cinta .sinportada{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;
-  font:400 15px/1.15 var(--fd);color:var(--papel);background:repeating-linear-gradient(135deg,#2b1b30 0 12px,#24162a 12px 24px)}
-.cinta .plastico{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(105deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.04) 22%,transparent 40%,transparent 78%,rgba(255,255,255,.08) 100%);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 3px 0 0 rgba(255,255,255,.08)}
-.cinta .vhs{position:absolute;top:6px;left:6px;font:900 9px var(--fd);letter-spacing:.08em;color:#fff;background:#000;border:1px solid #fff;padding:1px 4px;border-radius:2px}
-.cinta .pegatina{position:absolute;left:6px;right:6px;bottom:6px;padding:4px 6px;border-radius:3px;font:700 10px/1.15 var(--fu);letter-spacing:.03em;text-transform:uppercase;
-  text-align:center;color:var(--tinta);background:var(--amarillo);box-shadow:0 1px 3px rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cinta .pegatina.alq{background:var(--neon2)}
-.cinta .pegatina.no{background:#e9e1d2;color:#6b5f58}
-.cinta .vista{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);font:400 26px var(--fd);letter-spacing:.06em;color:#ff2a3a;
-  border:3px solid #ff2a3a;border-radius:6px;padding:2px 10px;background:rgba(255,255,255,.12);text-shadow:0 0 1px #fff;mix-blend-mode:screen}
-.cinta.vista-si img.portada{filter:grayscale(.75) brightness(.7)}
-.cinta .novedad{position:absolute;top:6px;right:-4px;font:700 9.5px var(--fu);letter-spacing:.05em;color:#fff;background:var(--neon);padding:3px 8px 3px 6px;
-  border-radius:3px 0 0 3px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
-.titulo-cinta{display:block;margin-top:7px;font:600 12px/1.25 var(--fu);color:var(--sub);text-align:center;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:30px}
-.hueco{aspect-ratio:104/186}
+/* ---------- cajas de alquiler ---------- */
+.caja-alq{position:relative;display:block;width:100%;aspect-ratio:var(--ar,.6);border:0;padding:0;cursor:pointer;background:#0c0c0e;border-radius:3px;
+  transform:perspective(600px) rotateX(4deg);transform-origin:50% 100%;
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset,2px 0 0 #050505,0 6px 10px rgba(0,0,0,.55);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.caja-alq:hover{transform:perspective(600px) rotateX(0) translateY(-8px);box-shadow:2px 0 0 #050505,0 16px 22px rgba(0,0,0,.6)}
+.caja-alq:active{transform:perspective(600px) translateY(-3px) scale(.98)}
+.caja-alq .tapa{position:absolute;inset:3px 3px 3px 5px;overflow:hidden;border-radius:1px;background:#18141c}
+.caja-alq .tapa img{width:100%;height:100%;object-fit:cover;display:block}
+.caja-alq .sinportada{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:10px 8px;text-align:left;
+  background:linear-gradient(160deg,#2c3f9e,#141a3c 70%)}
+.caja-alq .sinportada b{font:400 14px/1.1 var(--fd);color:#fff}
+.caja-alq .sinportada small{font:700 9px var(--fu);letter-spacing:.12em;color:var(--amarillo);text-transform:uppercase}
+.caja-alq .funda{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(100deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.06) 14%,transparent 32%,transparent 74%,rgba(255,255,255,.10) 92%,rgba(255,255,255,.02) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 4px 0 0 rgba(0,0,0,.35)}
+.pegatina{position:absolute;top:7px;right:5px;max-width:78%;padding:3px 6px;border-radius:3px;font:800 8.5px/1.1 var(--fu);letter-spacing:.04em;text-transform:uppercase;
+  color:var(--tinta);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:rotate(2deg)}
+.pegatina.inc{background:var(--amarillo)}
+.pegatina.alq{background:var(--cian)}
+.pegatina.no{background:#e7e1d6;color:#6b625c}
+.novedad{position:absolute;left:5px;bottom:9px;padding:3px 7px;border-radius:2px;font:800 8.5px var(--fu);letter-spacing:.1em;color:#fff;background:var(--neon);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.sello{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);font:400 clamp(13px,3.6vw,20px) var(--fd);letter-spacing:.06em;color:#ff2d42;
+  border:3px solid #ff2d42;border-radius:5px;padding:1px 8px;background:rgba(255,255,255,.82)}
+.caja-alq.vista .tapa img{filter:grayscale(.7) brightness(.72)}
+.hueco{aspect-ratio:var(--ar,.6)}
 
-/* ---------- vacío y estados ---------- */
-.vacio{text-align:center;padding:50px 20px;color:var(--sub)}
-.vacio b{display:block;font:400 22px var(--fd);color:var(--papel);margin-bottom:8px}
-.vacio code{font-family:var(--fm);font-size:18px;color:var(--amarillo)}
-.aviso{margin:14px auto 0;max-width:560px;text-align:center;font:400 18px var(--fm);color:var(--amarillo)}
-.creditos{margin-top:26px;text-align:center;font-size:12px;color:var(--mut);line-height:1.6}
+.vacio{position:relative;z-index:1;text-align:center;padding:46px 18px 40px;color:#dfe6ff}
+.vacio b{display:block;font:400 21px var(--fd);color:#fff;margin-bottom:8px}
+.vacio code{font:600 14px var(--fu);color:var(--amarillo)}
+.aviso{margin:14px auto 0;max-width:560px;text-align:center;font:600 13.5px var(--fu);color:var(--amarillo)}
+.creditos{margin-top:28px;text-align:center;font-size:12px;color:var(--mut);line-height:1.6}
 .creditos a{color:var(--sub)}
 
-/* ---------- botón añadir ---------- */
+/* ---------- botón alquilar ---------- */
 .fab{position:fixed;right:16px;bottom:max(18px,env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:8px;border:0;cursor:pointer;
-  padding:0 20px;min-height:54px;border-radius:999px;background:var(--neon);color:#fff;font:700 15px var(--fu);
-  box-shadow:0 0 0 3px rgba(255,61,139,.25),0 0 30px rgba(255,61,139,.55),0 10px 24px rgba(0,0,0,.5)}
+  padding:0 20px;min-height:54px;border-radius:999px;background:var(--amarillo);color:var(--tinta);font:800 15px var(--fu);
+  box-shadow:0 0 0 4px rgba(23,51,143,.9),0 12px 26px rgba(0,0,0,.55)}
 .fab span{font-size:24px;line-height:1;margin-top:-2px}
 
-/* ---------- fichas (hojas) ---------- */
-.velo{position:fixed;inset:0;z-index:30;background:rgba(8,4,10,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+/* ---------- hojas ---------- */
+.velo{position:fixed;inset:0;z-index:30;background:rgba(6,4,10,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
 .velo[hidden]{display:none}
-.hoja{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#251828,#170f19);border:1px solid rgba(255,255,255,.1);
+.hoja{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1c1a2c,#121019);border:1px solid rgba(255,255,255,.1);
   border-radius:22px 22px 0 0;padding:20px 18px max(24px,env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.6)}
 @media (min-width:760px){.velo{align-items:center}.hoja{border-radius:22px}}
 @media (prefers-reduced-motion:no-preference){.velo:not([hidden]) .hoja{animation:sube .35s cubic-bezier(.2,.8,.2,1)}}
 @keyframes sube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .cerrar{float:right;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);cursor:pointer;font-size:20px}
 .ficha{display:grid;grid-template-columns:150px 1fr;gap:18px;clear:both;padding-top:4px}
-@media (max-width:520px){.ficha{grid-template-columns:110px 1fr;gap:14px}}
-.ficha .cinta{cursor:default}.ficha .cinta:hover{transform:none}
-.ficha h2{margin:0;font:400 clamp(22px,5vw,30px)/1.05 var(--fd);letter-spacing:-.01em}
-.ficha .meta{margin-top:8px;font:400 19px/1.1 var(--fm);color:var(--neon2)}
-.ficha .lema{margin-top:8px;font-style:italic;color:var(--sub);font-size:13.5px}
+@media (max-width:520px){.ficha{grid-template-columns:112px 1fr;gap:14px}}
+.ficha .caja-alq{cursor:default;transform:none}
+.ficha .tipo{display:inline-block;font:800 10.5px var(--fu);letter-spacing:.14em;text-transform:uppercase;color:var(--tinta);background:var(--amarillo);padding:3px 8px;border-radius:3px;margin-bottom:8px}
+.ficha h2{margin:0;font:400 clamp(22px,5vw,30px)/1.05 var(--fd)}
+.ficha .orig{margin-top:6px;color:var(--sub);font-size:13.5px;font-style:italic}
+.ficha .meta{margin-top:8px;font:600 13.5px/1.4 var(--fu);color:var(--cian)}
 .ficha .gen{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .ficha .gen span{font-size:11.5px;font-weight:600;color:var(--sub);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px 9px}
-.sinopsis{margin:16px 0 0;color:#e8dfe6;font-size:14.5px;line-height:1.6}
-.donde-ver{margin-top:18px;padding:14px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08)}
-.donde-ver h3{margin:0 0 10px;font:400 20px var(--fm);letter-spacing:.08em;color:var(--amarillo)}
+.sinopsis{margin:16px 0 0;color:#e6e2ee;font-size:14.5px;line-height:1.6}
+.donde-ver{margin-top:18px;padding:14px;border-radius:14px;background:rgba(23,51,143,.25);border:1px solid rgba(56,100,255,.25)}
+.donde-ver h3{margin:0 0 4px;font:800 12px var(--fu);letter-spacing:.16em;text-transform:uppercase;color:var(--amarillo)}
 .grupo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
-.grupo>small{width:88px;flex:none;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
-.logo{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.06);border-radius:10px;padding:4px 10px 4px 4px}
+.grupo>small{width:84px;flex:none;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.logo{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.07);border-radius:10px;padding:4px 10px 4px 4px;min-height:38px}
+.logo.solo{padding-left:10px}
 .logo img{width:30px;height:30px;border-radius:8px}
 .nada{color:var(--sub);font-size:13.5px}
 .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid transparent;
-  font:700 14px var(--fu);cursor:pointer;text-decoration:none;transition:transform .12s,background .2s}
+  font:700 14px var(--fu);cursor:pointer;text-decoration:none;transition:transform .12s}
 .btn:active{transform:scale(.97)}
 .btn.prim{background:var(--amarillo);color:var(--tinta)}
-.btn.neon{background:var(--neon);color:#fff}
-.btn.sec{background:transparent;color:var(--sub);border-color:rgba(255,255,255,.2)}
+.btn.azul{background:var(--azul2);color:#fff}
 .btn.peligro{background:transparent;color:#ff8a94;border-color:rgba(255,92,108,.35)}
 
-/* buscador */
 .buscador h2{margin:0 0 4px;font:400 26px var(--fd)}
-.buscador p{margin:0 0 14px;color:var(--sub);font-size:13.5px}
-.caja{display:flex;gap:8px;clear:both}
-.caja input{flex:1;min-width:0;min-height:50px;border-radius:14px;border:2px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);color:#fff;
-  font:500 16px var(--fu);padding:0 14px;outline:none}
-.caja input:focus{border-color:var(--neon2)}
+.buscador p{margin:0 0 12px;color:var(--sub);font-size:13.5px}
+.tipos{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;clear:both}
+.tipos button{border:1px solid rgba(255,255,255,.15);background:transparent;color:var(--sub);font:700 12.5px var(--fu);padding:8px 13px;border-radius:999px;cursor:pointer;min-height:36px}
+.tipos button.on{background:var(--amarillo);border-color:var(--amarillo);color:var(--tinta)}
+.caja{display:flex;gap:8px}
+.caja input{flex:1;min-width:0;min-height:50px;border-radius:14px;border:2px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);color:#fff;font:500 16px var(--fu);padding:0 14px;outline:none}
+.caja input:focus{border-color:var(--cian)}
 .resultados{display:flex;flex-direction:column;gap:6px;margin-top:14px}
 .res{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid transparent;cursor:pointer;text-align:left}
 .res:hover{border-color:rgba(255,255,255,.15)}
-.res img,.res .ph{width:46px;height:69px;border-radius:5px;object-fit:cover;background:#2b1b30}
+.res img,.res .ph{width:46px;height:69px;border-radius:4px;object-fit:cover;background:#22284a}
 .res b{display:block;font-size:14.5px}
 .res small{color:var(--mut)}
 .res .mas{font:700 13px var(--fu);color:var(--amarillo)}
 .res.ya .mas{color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:40;background:#fff;color:var(--noche);font:600 14px var(--fu);
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:40;background:#fff;color:var(--tinta);font:600 14px var(--fu);
   padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:calc(100% - 32px);text-align:center}
 .toast[hidden]{display:none}
 </style>
@@ -167,34 +179,47 @@ button{font:inherit;color:inherit}
 <div class="wrap">
   <header class="rotulo">
     <h1>VIDEOCLUB</h1>
-    <p>ABIERTO 24 H · <span id="contador">—</span></p>
+    <p id="contador">Abierto 24 h</p>
   </header>
 
-  <nav class="mostrador" aria-label="Secciones">
-    <button class="cartel on" data-ver="pendientes">Por ver<b id="n-pend">0</b></button>
-    <button class="cartel" data-ver="vistas">Ya vistas<b id="n-vist">0</b></button>
-    <button class="cartel" data-ver="todas">Todas<b id="n-todas">0</b></button>
+  <nav class="secciones" aria-label="Secciones">
+    <button class="seccion on" data-cat="pelicula"><span class="t">Películas</span><span class="n" id="n-pelicula">—</span></button>
+    <button class="seccion" data-cat="serie"><span class="t">Series</span><span class="n" id="n-serie">—</span></button>
+    <button class="seccion" data-cat="anime"><span class="t">Anime</span><span class="n" id="n-anime">—</span></button>
+    <button class="seccion" data-cat="juego"><span class="t">Juegos</span><span class="n" id="n-juego">—</span></button>
   </nav>
+
+  <div class="filtros">
+    <div class="estado" role="group" aria-label="Estado">
+      <button class="on" data-ver="pendientes"><span>Por ver</span><b id="n-pend">0</b></button>
+      <button data-ver="vistas"><span>Vistas</span><b id="n-vist">0</b></button>
+      <button data-ver="todas"><span>Todo</span></button>
+    </div>
+  </div>
   <div class="donde" id="donde" aria-label="Filtrar por plataforma"></div>
 
   <div id="aviso" class="aviso" hidden></div>
-  <main class="estanteria" id="estanteria"><div class="vacio">Abriendo la persiana…</div></main>
+  <main class="tienda" id="tienda"><section class="mueble"><div class="vacio">Abriendo la persiana…</div><div class="zocalo"></div></section></main>
 
   <p class="creditos">
-    Portadas, fichas y plataformas: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> y <a href="https://www.justwatch.com/es" target="_blank" rel="noopener">JustWatch</a>.<br>
+    Películas, series y anime: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> · plataformas: <a href="https://www.justwatch.com/es" target="_blank" rel="noopener">JustWatch</a> · juegos: Steam.<br>
     Este producto usa la API de TMDB pero TMDB no lo respalda ni lo certifica.
   </p>
 </div>
 
 <button class="fab" id="abrir-buscar"><span>+</span> Alquilar</button>
 
-<div class="velo" id="velo-ficha" hidden><div class="hoja" role="dialog" aria-modal="true" aria-label="Ficha de la película" id="hoja-ficha"></div></div>
+<div class="velo" id="velo-ficha" hidden><div class="hoja" role="dialog" aria-modal="true" aria-label="Ficha" id="hoja-ficha"></div></div>
 <div class="velo" id="velo-buscar" hidden>
-  <div class="hoja buscador" role="dialog" aria-modal="true" aria-label="Añadir película">
+  <div class="hoja buscador" role="dialog" aria-modal="true" aria-label="Añadir">
     <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
     <h2>Añadir a la estantería</h2>
-    <p>Película o serie. Escribe el título (y el año si quieres afinar, por ejemplo «Alien 1979»).</p>
-    <form class="caja" id="form-buscar"><input id="q" type="search" placeholder="Título de la película" autocomplete="off" enterkeyhint="search"><button class="btn prim">Buscar</button></form>
+    <p>Escribe el título. Para afinar, añade el año: «Alien 1979».</p>
+    <div class="tipos" id="tipos-busqueda">
+      <button data-tb="" class="on">Película, serie o anime</button>
+      <button data-tb="game">Juego</button>
+    </div>
+    <form class="caja" id="form-buscar"><input id="q" type="search" placeholder="Título" autocomplete="off" enterkeyhint="search"><button class="btn prim">Buscar</button></form>
     <div class="resultados" id="resultados"></div>
   </div>
 </div>
@@ -204,7 +229,10 @@ button{font:inherit;color:inherit}
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  let pelis = [], ver = "pendientes", plataforma = "";
+  const NOMBRE = { pelicula: "Película", serie: "Serie", anime: "Anime", juego: "Juego" };
+  const CARTELA = { pelicula: "Películas", serie: "Series", anime: "Anime", juego: "Videojuegos" };
+  let pelis = [], cat = "pelicula", ver = "pendientes", plataforma = "", tipoBusqueda = "";
+  try { cat = localStorage.getItem("vc-cat") || cat; } catch (e) {}
 
   const toast = (t) => { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2600); };
   const api = async (ruta, cuerpo) => {
@@ -214,111 +242,135 @@ button{font:inherit;color:inherit}
     return j;
   };
 
-  const incluida = (p) => (p.plataformas?.suscripcion || []);
+  const incluida = (p) => p.plataformas?.suscripcion || [];
   const pegatina = (p) => {
+    if (p.categoria === "juego") return p.precio ? `<span class="pegatina inc">${esc(p.precio)}</span>` : "";
     const s = incluida(p), a = p.plataformas?.alquiler || [];
-    if (s.length) return `<span class="pegatina">${esc(s[0].nombre)}${s.length > 1 ? " +" + (s.length - 1) : ""}</span>`;
+    if (s.length) return `<span class="pegatina inc">${esc(s[0].nombre)}${s.length > 1 ? " +" + (s.length - 1) : ""}</span>`;
     if (a.length) return `<span class="pegatina alq">Alquiler</span>`;
     if (p.id) return `<span class="pegatina no">No disponible</span>`;
     return "";
   };
   const esNueva = (p) => p.fecha && (Date.now() - new Date(p.fecha + "T12:00:00")) / 864e5 < 7;
-  const cinta = (p, i, enFicha) => `
-    <button class="cinta ${p.visto ? "vista-si" : ""}" ${enFicha ? 'tabindex="-1" aria-hidden="true"' : `data-i="${i}" aria-label="${esc(p.titulo)}"`}>
-      <span class="tapa">${p.poster ? `<img class="portada" src="${esc(p.poster)}" alt="" loading="lazy">` : `<span class="sinportada">${esc(p.titulo)}</span>`}</span>
-      <span class="vhs">${p.tipo === "tv" ? "SERIE" : "VHS"}</span>
+  const caja = (p, i, enFicha) => `
+    <button class="caja-alq ${p.visto ? "vista" : ""}" ${enFicha ? 'tabindex="-1" aria-hidden="true"' : `data-i="${i}" aria-label="${esc(p.titulo)}"`}>
+      <span class="tapa">${p.poster ? `<img src="${esc(p.poster)}" alt="" loading="lazy">` : `<span class="sinportada"><small>${NOMBRE[p.categoria] || ""}</small><b>${esc(p.titulo)}</b></span>`}</span>
+      <span class="funda"></span>
+      ${p.visto ? `<span class="sello">${p.categoria === "juego" ? "JUGADO" : "VISTA"}</span>` : pegatina(p)}
       ${!p.visto && esNueva(p) ? '<span class="novedad">NOVEDAD</span>' : ""}
-      ${p.visto ? '<span class="vista">VISTA</span>' : pegatina(p)}
-      <span class="plastico"></span>
     </button>`;
 
-  function columnas() {
-    const w = $("#estanteria").clientWidth - 36;
-    return Math.max(3, Math.min(8, Math.floor((w + 12) / (w < 500 ? 104 : 136))));
-  }
-
-  function filtradas() {
-    return pelis
-      .map((p, i) => ({ p, i }))
-      .filter(({ p }) => (ver === "todas" ? true : ver === "vistas" ? p.visto : !p.visto))
-      .filter(({ p }) => !plataforma || (plataforma === "__no" ? !incluida(p).length : incluida(p).some((x) => x.nombre === plataforma)));
-  }
+  const enCat = () => pelis.filter((p) => p.categoria === cat);
+  const porEstado = (xs) => xs.filter((p) => (ver === "todas" ? true : ver === "vistas" ? p.visto : !p.visto));
 
   function pintarChips() {
-    const base = pelis.filter((p) => (ver === "todas" ? true : ver === "vistas" ? p.visto : !p.visto));
+    const base = porEstado(enCat());
+    if (cat === "juego") { $("#donde").innerHTML = ""; plataforma = ""; return; }
     const cuenta = new Map(); let sin = 0;
     for (const p of base) { const s = incluida(p); if (!s.length) sin++; for (const x of s) { const c = cuenta.get(x.nombre) || { n: 0, logo: x.logo }; c.n++; cuenta.set(x.nombre, c); } }
     if (plataforma && plataforma !== "__no" && !cuenta.has(plataforma)) plataforma = "";
     const top = [...cuenta.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 8);
-    $("#donde").innerHTML = base.length ? [
+    $("#donde").innerHTML = top.length ? [
       `<button class="chip sin ${!plataforma ? "on" : ""}" data-p="">Todas las plataformas</button>`,
       ...top.map(([n, c]) => `<button class="chip ${plataforma === n ? "on" : ""}" data-p="${esc(n)}">${c.logo ? `<img src="${esc(c.logo)}" alt="">` : ""}${esc(n)} · ${c.n}</button>`),
       sin ? `<button class="chip sin ${plataforma === "__no" ? "on" : ""}" data-p="__no">Sin suscripción · ${sin}</button>` : "",
     ].join("") : "";
   }
 
+  function disposicion(n) {
+    const w = $("#tienda").clientWidth;
+    const colsPara = (m) => Math.max(3, Math.min(6, Math.floor(((w - (m - 1) * 18) / m - 44 + 8) / (w < 500 ? 96 : 116))));
+    for (let m = w >= 1100 ? 3 : w >= 720 ? 2 : 1; m > 1; m--) {
+      const cols = colsPara(m);
+      if (cols >= 4 && n > (m - 1) * cols) return { muebles: m, cols };
+    }
+    return { muebles: 1, cols: colsPara(1) };
+  }
+
   function pintar() {
-    const pend = pelis.filter((p) => !p.visto).length;
-    $("#n-pend").textContent = pend; $("#n-vist").textContent = pelis.length - pend; $("#n-todas").textContent = pelis.length;
-    $("#contador").textContent = pend + " POR VER";
+    document.querySelectorAll(".seccion").forEach((b) => b.classList.toggle("on", b.dataset.cat === cat));
+    for (const c of Object.keys(NOMBRE)) {
+      const xs = pelis.filter((p) => p.categoria === c), pend = xs.filter((p) => !p.visto).length;
+      $("#n-" + c).textContent = xs.length ? `${pend} por ${c === "juego" ? "jugar" : "ver"}` : "vacío";
+    }
+    const xs = enCat(), pend = xs.filter((p) => !p.visto).length;
+    $("#n-pend").textContent = pend; $("#n-vist").textContent = xs.length - pend;
+    $('[data-ver="pendientes"] span').textContent = cat === "juego" ? "Por jugar" : "Por ver";
+    $('[data-ver="vistas"] span').textContent = cat === "juego" ? "Jugados" : "Vistas";
+    const total = pelis.filter((p) => !p.visto).length;
+    $("#contador").textContent = `Abierto 24 h · ${total} en la estantería`;
     pintarChips();
-    const lista = filtradas();
-    const est = $("#estanteria");
-    if (!pelis.length) {
-      est.innerHTML = `<div class="vacio"><b>La estantería está vacía</b>Pulsa «Alquilar» o dile a Hermes en Telegram:<br><code>guárdame Alien de 1979</code></div>`;
+
+    const lista = porEstado(xs).map((p) => ({ p, i: pelis.indexOf(p) }))
+      .filter(({ p }) => !plataforma || (plataforma === "__no" ? !incluida(p).length : incluida(p).some((x) => x.nombre === plataforma)));
+    const ar = cat === "juego" ? 0.667 : 0.6;
+    const t = $("#tienda");
+    if (!lista.length) {
+      t.style.setProperty("--muebles", 1);
+      const ejemplo = { juego: "apunta el juego Hades", anime: "guárdame Perfect Blue", serie: "guárdame la serie Dark", pelicula: "guárdame Alien de 1979" }[cat];
+      const vacioTxt = !xs.length
+        ? `<b>Esta sección está vacía</b>Pulsa «Alquilar» o dile a Hermes:<br><code>${ejemplo}</code>`
+        : `<b>Nada por aquí</b>Prueba con otra plataforma o con «Todo».`;
+      t.innerHTML = `<section class="mueble"><span class="cartela">${CARTELA[cat]}</span><div class="vacio">${vacioTxt}</div><div class="zocalo"></div></section>`;
       return;
     }
-    if (!lista.length) { est.innerHTML = `<div class="vacio"><b>Nada en esta sección</b>Prueba con otra plataforma o sección.</div>`; return; }
-    const cols = columnas(), filas = [];
-    for (let k = 0; k < lista.length; k += cols) filas.push(lista.slice(k, k + cols));
-    est.innerHTML = filas.map((f, n) => `
-      <div class="balda" style="--cols:${cols}">
-        ${n === 0 ? `<span class="etiqueta-balda">${ver === "vistas" ? "DEVUELTAS" : ver === "todas" ? "CATÁLOGO" : "PENDIENTES"}</span>` : ""}
-        ${f.map(({ p, i }) => `<div>${cinta(p, i)}<span class="titulo-cinta">${esc(p.titulo)}</span></div>`).join("")}
-        ${Array.from({ length: cols - f.length }, () => '<div class="hueco"></div>').join("")}
-      </div>`).join("");
+    const { muebles: nM, cols } = disposicion(lista.length);
+    const filasTot = Math.ceil(lista.length / cols);
+    t.style.setProperty("--muebles", nM);
+    const porMueble = Math.ceil(filasTot / nM) * cols;
+    const html = [];
+    for (let m = 0; m < nM; m++) {
+      const trozo = lista.slice(m * porMueble, (m + 1) * porMueble);
+      const filas = [];
+      for (let k = 0; k < trozo.length; k += cols) filas.push(trozo.slice(k, k + cols));
+      while (filas.length < 2) filas.push([]);
+      html.push(`<section class="mueble" style="--cols:${cols};--ar:${ar}">
+        ${m === 0 ? `<span class="cartela">${CARTELA[cat]}</span>` : ""}
+        ${filas.map((f) => `<div class="balda">${f.map(({ p, i }) => caja(p, i)).join("")}${Array.from({ length: cols - f.length }, () => '<div class="hueco"></div>').join("")}</div><div class="liston"></div>`).join("")}
+        <div class="zocalo"></div></section>`);
+    }
+    t.innerHTML = html.join("");
   }
 
   async function cargar() {
-    try {
-      pelis = (await api("/api/pelis")).slice().reverse();
-      $("#aviso").hidden = true;
-    } catch (e) {
-      $("#aviso").hidden = false; $("#aviso").textContent = "No he podido leer la estantería: " + e.message;
-    }
+    try { pelis = (await api("/api/pelis")).slice().reverse(); $("#aviso").hidden = true; }
+    catch (e) { $("#aviso").hidden = false; $("#aviso").textContent = "No he podido leer la estantería: " + e.message; }
     pintar();
   }
 
   /* ---------- ficha ---------- */
-  function grupo(t, xs) {
-    return xs?.length ? `<div class="grupo"><small>${t}</small>${xs.slice(0, 6).map((x) => `<span class="logo">${x.logo ? `<img src="${esc(x.logo)}" alt="">` : ""}${esc(x.nombre)}</span>`).join("")}</div>` : "";
-  }
+  const grupo = (t, xs) => xs?.length ? `<div class="grupo"><small>${t}</small>${xs.slice(0, 6).map((x) => `<span class="logo ${x.logo ? "" : "solo"}">${x.logo ? `<img src="${esc(x.logo)}" alt="">` : ""}${esc(x.nombre)}</span>`).join("")}</div>` : "";
   function abrirFicha(i) {
     const p = pelis[i]; if (!p) return;
-    const pl = p.plataformas || {};
+    const pl = p.plataformas || {}, juego = p.categoria === "juego";
     const hay = (pl.suscripcion?.length || 0) + (pl.alquiler?.length || 0) + (pl.compra?.length || 0);
-    const meta = [p.tipo === "tv" ? "Serie" : "", p.anio, p.director, p.temporadas ? p.temporadas + (p.temporadas === 1 ? " temporada" : " temporadas") : "", p.duracion ? p.duracion + " min" + (p.tipo === "tv" ? "/cap." : "") : "", p.nota ? "★ " + String(p.nota).replace(".", ",") : ""].filter(Boolean).join(" · ");
+    const meta = [p.anio, p.director,
+      p.temporadas ? p.temporadas + (p.temporadas === 1 ? " temporada" : " temporadas") : "",
+      p.duracion ? p.duracion + " min" + (p.tipo === "tv" ? " por capítulo" : "") : "",
+      p.sistemas?.length ? p.sistemas.join(" · ") : "",
+      p.nota ? "★ " + String(p.nota).replace(".", ",") : ""].filter(Boolean).join(" · ");
     $("#hoja-ficha").innerHTML = `
       <button class="cerrar" data-cerrar aria-label="Cerrar">×</button>
-      <div class="ficha">
-        <div>${cinta(p, i, true)}</div>
+      <div class="ficha" style="--ar:${juego ? 0.667 : 0.6}">
+        <div>${caja(p, i, true)}</div>
         <div>
+          <span class="tipo">${NOMBRE[p.categoria] || ""}</span>
           <h2>${esc(p.titulo)}</h2>
-          ${p.titulo_original && p.titulo_original !== p.titulo ? `<div class="lema">${esc(p.titulo_original)}</div>` : ""}
+          ${p.titulo_original && p.titulo_original !== p.titulo ? `<div class="orig">${esc(p.titulo_original)}</div>` : ""}
           <div class="meta">${esc(meta)}</div>
-          ${p.lema ? `<div class="lema">«${esc(p.lema)}»</div>` : ""}
+          ${p.lema ? `<div class="orig">«${esc(p.lema)}»</div>` : ""}
           ${p.generos?.length ? `<div class="gen">${p.generos.map((g) => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
         </div>
       </div>
       ${p.sinopsis ? `<p class="sinopsis">${esc(p.sinopsis)}</p>` : ""}
       <section class="donde-ver">
-        <h3>DÓNDE VERLA EN ESPAÑA</h3>
-        ${hay ? grupo("Incluida", pl.suscripcion) + grupo("Alquiler", pl.alquiler) + grupo("Compra", pl.compra)
-              : `<div class="nada">${p.id ? "Ahora mismo no aparece en ninguna plataforma en España." : "No la he encontrado en TMDB: prueba a añadirla con el año."}</div>`}
+        <h3>${juego ? "Dónde jugarlo" : "Dónde verla en España"}</h3>
+        ${hay ? (juego ? grupo("Tienda", pl.compra) : grupo("Incluida", pl.suscripcion) + grupo("Alquiler", pl.alquiler) + grupo("Compra", pl.compra))
+              : `<div class="nada">${p.id ? "Ahora mismo no aparece en ninguna plataforma en España." : "No la he encontrado: prueba a añadirla con el año o el título original."}</div>`}
       </section>
       <div class="acciones">
-        ${p.enlace ? `<a class="btn neon" href="${esc(p.enlace)}" target="_blank" rel="noopener">Ver opciones y enlaces ↗</a>` : ""}
-        <button class="btn prim" data-visto="${p.visto ? 0 : 1}">${p.visto ? "Devolver a pendientes" : "Marcar como vista"}</button>
+        ${p.enlace ? `<a class="btn azul" href="${esc(p.enlace)}" target="_blank" rel="noopener">${juego ? "Abrir en Steam ↗" : "Ver opciones y enlaces ↗"}</a>` : ""}
+        <button class="btn prim" data-visto="${p.visto ? 0 : 1}">${p.visto ? (juego ? "Volver a por jugar" : "Devolver a pendientes") : (juego ? "Marcar como jugado" : "Marcar como vista")}</button>
         <button class="btn peligro" data-quitar>Quitar de la estantería</button>
       </div>`;
     $("#hoja-ficha").dataset.key = p.key;
@@ -326,16 +378,22 @@ button{font:inherit;color:inherit}
   }
 
   /* ---------- buscador ---------- */
+  function abrirBuscar() {
+    tipoBusqueda = cat === "juego" ? "game" : "";
+    document.querySelectorAll("#tipos-busqueda button").forEach((b) => b.classList.toggle("on", b.dataset.tb === tipoBusqueda));
+    $("#resultados").innerHTML = ""; $("#velo-buscar").hidden = false; setTimeout(() => $("#q").focus(), 60);
+  }
   async function buscar(q) {
     const res = $("#resultados");
     res.innerHTML = `<div class="nada">Buscando en el almacén…</div>`;
     try {
-      const r = await api("/api/buscar?q=" + encodeURIComponent(q));
+      const r = await api("/api/buscar?q=" + encodeURIComponent(q) + (tipoBusqueda ? "&tipo=" + tipoBusqueda : ""));
       const ids = new Set(pelis.map((p) => (p.tipo || "movie") + p.id));
+      const etiqueta = (x) => x.tipo === "game" ? "Juego" : x.tipo === "tv" ? "Serie" : "Película";
       res.innerHTML = r.length ? r.map((x) => `
         <button class="res ${ids.has(x.tipo + x.id) ? "ya" : ""}" data-id="${x.id}" data-tipo="${x.tipo}">
           ${x.poster ? `<img src="${esc(x.poster)}" alt="" loading="lazy">` : '<span class="ph"></span>'}
-          <span><b>${esc(x.titulo)}</b><small>${x.tipo === "tv" ? "Serie · " : ""}${esc(x.anio || "s/f")}${x.titulo_original && x.titulo_original !== x.titulo ? " · " + esc(x.titulo_original) : ""}</small></span>
+          <span><b>${esc(x.titulo)}</b><small>${etiqueta(x)}${x.anio ? " · " + esc(x.anio) : ""}${x.titulo_original && x.titulo_original !== x.titulo ? " · " + esc(x.titulo_original) : ""}</small></span>
           <span class="mas">${ids.has(x.tipo + x.id) ? "Ya está" : "+ Añadir"}</span>
         </button>`).join("") : `<div class="nada">No encuentro nada con ese título.</div>`;
     } catch (e) { res.innerHTML = `<div class="nada">No he podido buscar: ${esc(e.message)}</div>`; }
@@ -344,23 +402,29 @@ button{font:inherit;color:inherit}
   /* ---------- eventos ---------- */
   document.addEventListener("click", async (e) => {
     const t = e.target;
-    const c = t.closest(".cartel"); if (c) { document.querySelectorAll(".cartel").forEach((b) => b.classList.toggle("on", b === c)); ver = c.dataset.ver; plataforma = ""; return pintar(); }
+    const s = t.closest(".seccion"); if (s) { cat = s.dataset.cat; plataforma = ""; try { localStorage.setItem("vc-cat", cat); } catch (err) {} return pintar(); }
+    const st = t.closest(".estado button"); if (st) { document.querySelectorAll(".estado button").forEach((b) => b.classList.toggle("on", b === st)); ver = st.dataset.ver; plataforma = ""; return pintar(); }
     const ch = t.closest(".chip"); if (ch) { plataforma = ch.dataset.p; return pintar(); }
-    const ci = t.closest(".estanteria .cinta"); if (ci) return abrirFicha(+ci.dataset.i);
+    const tb = t.closest("#tipos-busqueda button"); if (tb) { tipoBusqueda = tb.dataset.tb; document.querySelectorAll("#tipos-busqueda button").forEach((b) => b.classList.toggle("on", b === tb)); const q = $("#q").value.trim(); if (q) buscar(q); return; }
+    const c = t.closest(".tienda .caja-alq"); if (c) return abrirFicha(+c.dataset.i);
     if (t.closest("[data-cerrar]") || t.classList.contains("velo")) { document.querySelectorAll(".velo").forEach((v) => (v.hidden = true)); return; }
-    if (t.closest("#abrir-buscar")) { $("#velo-buscar").hidden = false; setTimeout(() => $("#q").focus(), 60); return; }
+    if (t.closest("#abrir-buscar")) return abrirBuscar();
     const key = $("#hoja-ficha").dataset.key;
     const bv = t.closest("[data-visto]");
     if (bv) { await api("/api/visto", { key, visto: bv.dataset.visto === "1" }); $("#velo-ficha").hidden = true; toast(bv.dataset.visto === "1" ? "Devuelta al mostrador ✓" : "De vuelta a pendientes"); return cargar(); }
     if (t.closest("[data-quitar]")) {
-      if (!confirm("¿Quitar esta peli de la estantería?")) return;
+      if (!confirm("¿Quitar de la estantería?")) return;
       await api("/api/quitar", { key }); $("#velo-ficha").hidden = true; toast("Quitada"); return cargar();
     }
     const r = t.closest(".res");
     if (r && !r.classList.contains("ya")) {
       r.querySelector(".mas").textContent = "Añadiendo…";
-      try { const j = await api("/api/anadir", { id: +r.dataset.id, tipo: r.dataset.tipo }); r.classList.add("ya"); r.querySelector(".mas").textContent = "Ya está"; toast(`«${j.peli.titulo}» a la estantería`); cargar(); }
-      catch (err) { r.querySelector(".mas").textContent = "Error"; toast(err.message); }
+      try {
+        const j = await api("/api/anadir", { id: +r.dataset.id, tipo: r.dataset.tipo });
+        r.classList.add("ya"); r.querySelector(".mas").textContent = "Ya está"; toast(`«${j.peli.titulo}» a la estantería`);
+        await cargar();
+        const nueva = pelis.find((p) => p.key === j.peli.key); if (nueva && nueva.categoria !== cat) { cat = nueva.categoria; pintar(); }
+      } catch (err) { r.querySelector(".mas").textContent = "Error"; toast(err.message); }
     }
   });
   $("#form-buscar").addEventListener("submit", (e) => { e.preventDefault(); const q = $("#q").value.trim(); if (q) buscar(q); });
