@@ -1,0 +1,36 @@
+name: NextRun · Telegram
+on:
+  schedule:
+    - cron: "31 6 * * *"    # 7:31 en Madrid (8:31 en horario de verano)
+    - cron: "31 20 * * *"   # 21:31 en Madrid (22:31 en horario de verano)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "manana = qué toca hoy · noche = balance del día"
+        type: choice
+        options: [manana, noche]
+        default: manana
+permissions:
+  contents: read
+concurrency:
+  group: nextrun-telegram
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Madrid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enviar recordatorio
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '31 6 * * *' && 'manana' || 'noche') }}
+          DASH_URL: https://josem-studio.github.io/rundash/nextrun/
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+          STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node scripts/nextrun/telegram.mjs

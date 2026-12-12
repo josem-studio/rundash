@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NextRun">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>NextRun · Maratón BCN 2027</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23c6f36b'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='800' font-size='26' text-anchor='middle' fill='%230b0b0c'%3ENR%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23c6f36b'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='800' font-size='26' text-anchor='middle' fill='%230b0b0c'%3ENR%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+html,body{margin:0;background:#000}
+.dash-skeleton{opacity:.45}
+.nr-sync{font-size:12px;color:#83838c;text-align:center;margin-top:18px}
+#dash-root{--dash-gutter:0}
+.nr{
+--bg:#000;--s1:#111113;--s2:#18181b;--s3:#222226;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
+--fg:#f5f5f4;--sub:#b3b3ba;--muted:#83838c;--ink:#0b0b0c;--paper:#f0f0ea;
+--acc:#c6f36b;--acc2:#e4ff9e;--long:#b48cff;--bike:#7da7ff;--q:#ff9f5a;--easy:#62d2c3;--race:#ff6fa0;--bad:#ff5c5c;--warn:#ffb547;
+--r-xl:28px;--r-lg:22px;--r-md:16px;--r-sm:12px;
+--fu:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;
+--fd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,system-ui,sans-serif;
+--ease:cubic-bezier(.2,.8,.2,1);
+background:var(--bg);color:var(--fg);font:400 15px/1.45 var(--fu);padding:16px 14px 64px;min-height:100vh;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+.nr *{box-sizing:border-box}
+.nr-wrap{max-width:1120px;margin:0 auto}
+.nr b{font-weight:600}
+/* ---------- tipografía ---------- */
+.nr-display{font:500 64px/.92 var(--fd);letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.nr-display.sm{font-size:40px}
+.nr-num{font-family:var(--fd);font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1}
+.nr-h{font:600 17px/1.2 var(--fd);letter-spacing:-.015em;margin:0}
+.nr-lbl{font-size:12.5px;font-weight:500;color:var(--muted);margin:0}
+.nr-cs{font-size:12.5px;color:var(--muted);margin:3px 0 0;line-height:1.45}
+.ok{color:var(--acc)}.bk{color:var(--bike)}.bad{color:var(--bad)}.mut{color:var(--muted)}
+/* ---------- cabecera ---------- */
+.nr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 16px}
+.nr-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.nr-logo{flex:none;width:40px;height:40px;border-radius:13px;background:var(--acc);color:var(--ink);display:grid;place-items:center;font:800 15px var(--fd);letter-spacing:-.05em}
+.nr-brand h1{font:700 20px/1.1 var(--fd);letter-spacing:-.025em;margin:0}
+.nr-brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+.nr-fase{flex:none;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--easy);border-radius:999px;padding:7px 13px}
+/* ---------- pestañas (control segmentado) ---------- */
+.nr-tabs{position:sticky;top:0;z-index:8;display:flex;gap:4px;padding:5px;margin:0 0 16px;background:rgba(20,20,22,.86);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid var(--line);border-radius:999px;overflow-x:auto;scrollbar-width:none}
+.nr-tabs::-webkit-scrollbar{display:none}
+.nr-tab{flex:1 0 auto;border:0;background:transparent;color:var(--sub);font:600 13.5px/1 var(--fu);padding:11px 15px;border-radius:999px;cursor:pointer;white-space:nowrap;min-height:40px}
+.nr-tab:hover{color:var(--fg);background:rgba(255,255,255,.05)}
+.nr-tab.on{background:var(--acc);color:var(--ink)}
+.nr-tab:focus-visible,.nr-btn:focus-visible,.nr-ib:focus-visible,.nr-cell:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.nr-panel[hidden]{display:none}
+/* ---------- rejilla modular ---------- */
+.nr-bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s7{grid-column:span 7}.s6{grid-column:span 6}.s5{grid-column:span 5}.s4{grid-column:span 4}
+@media (max-width:1000px){.s8,.s7{grid-column:span 12}.s5,.s4,.s6{grid-column:span 6}}
+@media (max-width:640px){.nr-bento>*{grid-column:span 12}}
+/* ---------- tarjetas ---------- */
+.nr-card{position:relative;background:var(--s1);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.035);min-width:0}
+.nr-card.lime{background:var(--acc);color:var(--ink);border-color:transparent;border-radius:var(--r-xl);padding:22px}
+.nr-card.paper{background:var(--paper);color:var(--ink);border-color:transparent}
+.nr-card.deep{background:radial-gradient(130% 120% at 100% 0%,#1b2410 0%,#0c0d0a 55%,#0a0a0b 100%);border-color:#232b16}
+.nr-ch{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.nr-ch .nr-h{flex:1;min-width:0}
+.nr-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--s3);color:var(--fg)}
+.nr-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lime .nr-ic{background:var(--ink);color:var(--acc)}
+.paper .nr-ic{background:var(--ink);color:var(--paper)}
+.nr-chip{font-size:12px;font-weight:600;color:var(--sub);background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.lime .nr-chip{background:rgba(0,0,0,.08);border-color:transparent;color:var(--ink)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.nr-card{transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}.nr-card:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}.nr-card.lime:hover,.nr-card.paper:hover{border-color:transparent}}
+/* ---------- botones ---------- */
+.nr-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid transparent;font:600 14px/1 var(--fu);cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s,border-color .2s,transform .12s}
+.nr-btn:active{transform:scale(.97)}
+.nr-btn.primary{background:var(--acc);color:var(--ink)}
+.nr-btn.primary:hover{background:var(--acc2)}
+.nr-btn.primary.done{background:var(--acc2)}
+.nr-btn.soft{background:rgba(198,243,107,.12);color:var(--acc)}
+.nr-btn.ghost{background:transparent;color:var(--sub);border-color:var(--line2)}
+.nr-btn.ghost:hover{color:var(--fg);border-color:rgba(255,255,255,.25)}
+.nr-btn.chip{min-height:36px;padding:0 13px;font-size:12.5px;background:rgba(198,243,107,.1);color:var(--acc);margin-top:10px}
+.nr-btn.chip.sent{background:transparent;color:var(--muted);border-color:var(--line)}
+.nr-btn.chip.open{background:var(--acc);color:var(--ink)}
+.nr-btn:disabled{opacity:.35;cursor:default}
+.nr-link{align-self:flex-start;border:0;background:none;color:var(--muted);font:500 12.5px var(--fu);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0}
+.nr-ib{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--s2);color:var(--fg);font-size:22px;line-height:1;cursor:pointer;transition:background .2s,transform .12s}
+.nr-ib:hover{background:var(--s3)}.nr-ib:active{transform:scale(.94)}
+.nr-ib:disabled{opacity:.25;cursor:default}
+/* ---------- objetivo semanal (lima) ---------- */
+.nr-wg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.nr-wg .nr-display{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.nr-wg .nr-display .u{font:600 18px var(--fd);letter-spacing:-.02em;color:rgba(0,0,0,.55)}
+.nr-wg-meta{display:flex;gap:22px;margin-top:14px}
+.nr-wg-meta .nr-num{font-size:24px}
+.nr-wg-meta small{display:block;font-size:12px;color:rgba(0,0,0,.6);margin-top:4px}
+.nr-track{height:10px;border-radius:999px;background:rgba(0,0,0,.12);overflow:hidden;margin-top:16px}
+.nr-track i{display:block;height:100%;width:0;border-radius:999px;background:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.nr-track i{transition:width 1.1s var(--ease)}}
+.nr-wg-ring{position:relative;width:132px;height:132px}
+.nr-wg-ring>div:first-child,.nr-wg-ring svg{width:100%;height:100%;display:block}
+.nr-wg-ring .trk{stroke:rgba(0,0,0,.12)}.nr-wg-ring .arc{stroke:var(--ink)}
+.nr-wg-ring .pct{position:absolute;inset:0;display:grid;place-items:center;font:600 28px var(--fd);letter-spacing:-.04em}
+.nr-wg-ring .pct small{font-size:14px;margin-left:1px}
+.nr-semdias{margin-top:14px;min-height:168px}
+.nr-semdias text{font-family:var(--fu)}
+.nr-semdias .trk{fill:rgba(0,0,0,.1)}.nr-semdias .trk.rest{fill:rgba(0,0,0,.05)}
+.nr-semdias .fill{fill:var(--ink)}
+.nr-semdias text.v{fill:var(--ink);font-size:11.5px;font-weight:700}
+.nr-semdias text.vp{fill:rgba(0,0,0,.45);font-size:11px;font-weight:600}
+.nr-semdias rect.dp{fill:transparent}.nr-semdias rect.dp.on{fill:var(--ink)}
+.nr-semdias text.dl{fill:rgba(0,0,0,.55);font-size:11.5px;font-weight:700}.nr-semdias text.dl.on{fill:var(--acc)}
+@media (max-width:480px){.nr-wg{grid-template-columns:1fr}.nr-wg-ring{display:none}.nr-display{font-size:56px}}
+/* ---------- sesión de hoy ---------- */
+.nr-hoy-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 12px}
+.nr-hoy-d{font-size:12.5px;color:var(--muted);font-weight:500}
+.nr-hoy-body{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.nr-hoy-txt{min-width:0}
+.nr-hoy-t{font:600 25px/1.12 var(--fd);letter-spacing:-.03em}
+.nr-hoy-x{font-size:13.5px;color:var(--sub);margin-top:8px;line-height:1.5}
+.nr-hoy-km{text-align:right;flex:none}
+.nr-hoy-km b{display:block;font:500 54px/.9 var(--fd);letter-spacing:-.055em;color:var(--acc);font-variant-numeric:tabular-nums}
+.nr-hoy-km b.sm{font-size:28px;letter-spacing:-.03em}
+.nr-hoy-km span{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+.nr-done{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13.5px;color:var(--acc);font-weight:600}
+.nr-done .ck{width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--ink);display:grid;place-items:center;font-size:12px}
+.nr-next{display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--sub);flex-wrap:wrap}
+.nr-next .k{font-size:12px;color:var(--muted)}
+.nr-badge{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--s3);color:var(--fg)}
+.nr-badge.ty-suave{background:rgba(98,210,195,.15);color:var(--easy)}.nr-badge.ty-calidad{background:rgba(255,159,90,.15);color:var(--q)}.nr-badge.ty-larga{background:rgba(180,140,255,.17);color:var(--long)}.nr-badge.ty-bici{background:rgba(125,167,255,.15);color:var(--bike)}.nr-badge.ty-test,.nr-badge.ty-carrera{background:rgba(255,111,160,.15);color:var(--race)}
+/* ---------- carrera y predicción ---------- */
+.nr-race .nr-display{color:var(--acc);font-size:76px}
+.nr-race .u{font:600 16px var(--fd);color:var(--sub);margin-left:6px}
+.nr-race .when{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.nr-pred .nr-display{font-size:52px}
+.nr-pred .rg{font-size:12.5px;color:rgba(0,0,0,.6);margin-top:8px}
+.nr-paces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:16px}
+.nr-paces div{background:rgba(0,0,0,.06);border-radius:var(--r-sm);padding:10px}
+.nr-paces small{display:block;font-size:11px;color:rgba(0,0,0,.55)}
+.nr-paces .nr-num{display:block;font-size:19px;margin-top:5px}
+.nr-paces .nr-num.xs{font-size:14px;letter-spacing:-.01em;padding-top:3px}
+.nr-minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nr-mini{background:var(--s2);border-radius:var(--r-md);padding:12px;min-width:0}
+.nr-mini .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.nr-mini .nr-ic{width:28px;height:28px}.nr-mini .nr-ic svg{width:14px;height:14px}
+.nr-mini .nr-num{font-size:24px;margin-top:12px;white-space:nowrap}
+.nr-mini .nr-num small{font:500 12px var(--fu);color:var(--muted);margin-left:2px;letter-spacing:0}
+.nr-mini .s{font-size:11.5px;color:var(--muted);margin-top:5px}
+/* ---------- gráficos ---------- */
+.nr-chart{position:relative;width:100%}
+.nr-chart svg{display:block;width:100%;overflow:visible}
+.nr-chart text{font-family:var(--fu);font-size:11px;fill:var(--muted)}
+.nr-chart text.ph{font-weight:600;fill:var(--sub)}
+.nr-chart text.hit{font-weight:700;fill:var(--race)}
+.nr-chart text.here{font-size:12px;font-weight:700;fill:var(--fg)}
+.nr-chart text.vl{font-size:11px;font-weight:700;fill:var(--fg)}
+.h100{min-height:100px}.h86{min-height:86px}.h250{min-height:250px}.h230{min-height:230px}.h120{min-height:120px}.h200{min-height:200px}
+.nr-tip{position:absolute;pointer-events:none;background:rgba(28,28,32,.96);border:1px solid #333339;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.5;color:var(--fg);white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.6);z-index:4}
+.nr-tip-h{font-weight:700}
+.nr-legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
+.nr-legend i{display:inline-block;width:10px;height:10px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.nr-seg{display:inline-flex;padding:3px;background:var(--s2);border:1px solid var(--line);border-radius:999px;flex:none}
+.nr-seg button{border:0;background:transparent;color:var(--sub);font:600 12.5px var(--fu);padding:8px 13px;border-radius:999px;cursor:pointer;min-height:34px;transition:background .2s,color .2s}
+.nr-seg button.on{background:var(--fg);color:var(--ink)}
+.nr-ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.nr-ladder div{background:var(--s2);border-radius:var(--r-sm);padding:11px}
+.nr-ladder .nr-num{font-size:22px}
+.nr-ladder small{display:block;font-size:11.5px;color:var(--muted);margin-top:5px}
+.nr-zl{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.nr-zi{display:grid;grid-template-columns:1fr auto 52px;gap:10px;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid var(--line)}
+.nr-zi .n{color:var(--sub);display:flex;align-items:center;gap:8px}
+.nr-zi i{width:10px;height:10px;border-radius:4px;display:inline-block}
+.nr-zi .k{color:var(--muted);font-variant-numeric:tabular-nums}
+.nr-zi .p{text-align:right;font-variant-numeric:tabular-nums}
+.nr-zi .p b{font-family:var(--fd);font-size:15px}
+/* ---------- avisos ---------- */
+.nr-alist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px}
+.nr-alert{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:var(--r-md);background:var(--s1);border:1px solid var(--line)}
+.nr-alert-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--s3);color:var(--fg)}
+.nr-alert[data-n=alta]{border-color:rgba(255,92,92,.3)}.nr-alert[data-n=alta] .nr-alert-ic{background:rgba(255,92,92,.16);color:var(--bad)}
+.nr-alert[data-n=media] .nr-alert-ic{background:rgba(255,181,71,.16);color:var(--warn)}
+.nr-alert[data-n=ok]{border-color:rgba(198,243,107,.25)}.nr-alert[data-n=ok] .nr-alert-ic{background:var(--acc);color:var(--ink)}
+.nr-alert[data-n=info] .nr-alert-ic{background:rgba(125,167,255,.16);color:var(--bike)}
+.nr-alert-t{font-size:14px;font-weight:600}
+.nr-alert-x{font-size:13px;color:var(--sub);line-height:1.5;margin-top:3px}
+.nr-more{margin-top:8px}
+.nr-more>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:10px 2px;list-style:none;min-height:44px;display:flex;align-items:center}
+.nr-more>summary::-webkit-details-marker{display:none}
+.nr-more>summary::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--s3);margin-right:8px;transition:transform .25s}
+.nr-more[open]>summary::before{transform:rotate(45deg)}
+.nr-more .nr-alert{opacity:.88}
+/* ---------- plan semanal ---------- */
+.nr-wkhead{display:flex;align-items:center;gap:10px}
+.nr-wkt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.nr-wkt small{font-size:12px;color:var(--muted)}
+.nr-wkt b{font:600 20px var(--fd);letter-spacing:-.025em}
+.nr-phase{font-size:12px;font-weight:600;color:var(--ink);background:var(--pc,#555);border-radius:999px;padding:4px 11px}
+.nr-wksum{margin:18px 0 6px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.nr-wksum .nr-display{color:var(--acc)}
+.nr-wksum .u{font:600 16px var(--fd);color:var(--muted)}
+.nr-wkchart{margin:8px 0 14px}
+.nr-days{display:flex;flex-direction:column;gap:6px}
+.nr-day{position:relative;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:13px 14px 13px 16px;border-radius:var(--r-md);background:var(--s2);border:1px solid transparent;overflow:hidden}
+.nr-day::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--tc,#3a3a40)}
+.nr-day.st-hoy{border-color:rgba(198,243,107,.5);background:#141a0a}
+.nr-day.ty-descanso{background:transparent;border-color:var(--line)}
+.nr-day.ty-descanso .t,.nr-day.ty-descanso .x{color:var(--muted)}
+.nr-day .d{text-align:center;font-size:11px;font-weight:600;color:var(--muted);line-height:1.1}
+.nr-day .d b{display:block;font:600 21px var(--fd);letter-spacing:-.03em;color:var(--fg);margin-top:3px}
+.nr-day .b{min-width:0}
+.nr-day .t{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+.nr-day .x{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.nr-day .km{text-align:right;white-space:nowrap;align-self:start;padding-top:2px}
+.nr-day .km b{font:600 21px var(--fd);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.nr-day .km .u{font-size:11px;color:var(--muted)}
+.nr-day .km small{display:block;font-size:11.5px;font-weight:600;margin-top:4px}
+.nr-dot{flex:none;display:inline-block;width:8px;height:8px;border-radius:50%;background:#3a3a40}
+.nr-dot.ty-suave{background:var(--easy)}.nr-dot.ty-calidad{background:var(--q)}.nr-dot.ty-larga{background:var(--long)}.nr-dot.ty-bici{background:var(--bike)}.nr-dot.ty-test,.nr-dot.ty-carrera{background:var(--race)}.nr-dot.ty-activacion{background:#bfc2c8}
+/* panel Garmin */
+.nr-icup{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.nr-icup.compact{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:var(--r-md);background:#0b0b0d}
+.nr-icurow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nr-icuprev summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);list-style:none}
+.nr-icuprev summary::-webkit-details-marker{display:none}
+.nr-icuprev summary::before{content:"▸ "}.nr-icuprev[open] summary::before{content:"▾ "}
+.nr-icuprev pre{margin:8px 0 0;padding:12px;background:#08080a;border:1px solid var(--line);border-radius:var(--r-sm);font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--sub);white-space:pre-wrap}
+.nr-icuta{width:100%;background:#08080a;color:var(--sub);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+.nr-garmin{background:linear-gradient(160deg,#131a2a 0%,var(--s1) 60%);border-color:#232b3d}
+.nr-steps{margin:4px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;counter-reset:st}
+.nr-steps li{counter-increment:st;background:rgba(255,255,255,.04);border-radius:var(--r-md);padding:14px 14px 14px 50px;position:relative;font-size:12.5px;color:var(--sub);line-height:1.5}
+.nr-steps li::before{content:counter(st);position:absolute;left:14px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--bike);color:var(--ink);font:700 12.5px/26px var(--fd);text-align:center}
+.nr-steps b{color:var(--fg)}
+/* ---------- calendario ---------- */
+.nr-caldet{position:relative;margin-top:14px;padding:16px 16px 16px 20px;border-radius:var(--r-md);background:var(--s2);min-height:96px;overflow:hidden}
+.nr-caldet::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--tc,#3a3a40)}
+.nr-caldet .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nr-caldet .d{font-size:12.5px;color:var(--muted)}
+.nr-caldet .t{font:600 19px var(--fd);letter-spacing:-.025em;margin-top:10px}
+.nr-caldet .x{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.5}
+.nr-caldet .m{font-size:12.5px;color:var(--acc);font-weight:600;margin-top:8px}
+.nr-calkey{display:flex;flex-direction:column;gap:10px;padding:14px;margin-bottom:14px;border-radius:var(--r-md);background:var(--s2)}
+.nr-calkey .grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.nr-calkey .ttl{font-size:12px;font-weight:600;color:var(--muted);margin-right:4px;min-width:96px}
+.nr-calkey .kc{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--fg);padding:5px 10px 5px 6px;border-radius:999px;background:color-mix(in srgb,var(--tc) 16%,transparent)}
+.nr-calkey .kc i{width:14px;height:14px;border-radius:5px;background:var(--tc)}
+.nr-calkey .ks{font-size:12px;color:var(--sub);padding:5px 10px;border-radius:999px;border:1px solid var(--line2)}
+.nr-calkey .ks.done{background:var(--easy);color:var(--ink);border-color:transparent;font-weight:600}
+.nr-calkey .ks.pend{background:rgba(98,210,195,.16);border-color:transparent}
+.nr-calkey .ks.miss{border-style:dashed;border-color:rgba(98,210,195,.55)}
+.nr-cal2{display:flex;flex-direction:column;gap:6px}
+.nr-c2row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 74px;gap:6px;border-radius:18px;padding:3px}
+.nr-c2row.cur{background:rgba(198,243,107,.07);box-shadow:inset 0 0 0 1px rgba(198,243,107,.22)}
+.nr-c2head{padding-bottom:0}
+.nr-c2head span{font-size:12px;font-weight:600;color:var(--muted);text-align:center}
+.nr-c2head span.tot{text-align:right;padding-right:6px}
+.nr-c2month{font:600 16px/1.2 var(--fd);letter-spacing:-.02em;margin:14px 4px 2px}
+.nr-c2month:first-of-type{margin-top:4px}
+.nr-c2{position:relative;min-height:72px;border-radius:14px;border:1.5px solid transparent;background:var(--s2);background:color-mix(in srgb,var(--tc) 17%,#111113);color:var(--fg);padding:7px 8px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:2px;cursor:pointer;font-family:inherit;text-align:left;min-width:0;transition:transform .12s,box-shadow .2s,background .2s}
+.nr-c2:hover{filter:brightness(1.12)}.nr-c2:active{transform:scale(.95)}
+.nr-c2 .n{font-size:11px;font-weight:500;color:var(--sub);display:flex;align-items:center;gap:5px}
+.nr-c2 .n em{font-style:normal;font-size:9.5px;font-weight:700;background:var(--acc);color:var(--ink);border-radius:999px;padding:1px 6px}
+.nr-c2 .k{font:600 20px/1 var(--fd);letter-spacing:-.035em;color:var(--tc);font-variant-numeric:tabular-nums}
+.nr-c2 .w{font-size:10.5px;font-weight:500;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.nr-c2.st-hecho{background:var(--tc)}
+.nr-c2.st-hecho .n,.nr-c2.st-hecho .k,.nr-c2.st-hecho .w{color:var(--ink)}
+.nr-c2 .ck{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--tc);display:grid;place-items:center;font-size:10px;font-style:normal;font-weight:700}
+.nr-c2 .snt{position:absolute;top:6px;right:7px;font-size:11px;font-style:normal}
+.nr-c2.st-no{background:transparent;border:1.5px dashed color-mix(in srgb,var(--tc) 55%,transparent)}
+.nr-c2.st-no .k{text-decoration:line-through;opacity:.55}
+.nr-c2.ty-descanso{background:transparent;border:1px solid rgba(255,255,255,.05)}
+.nr-c2.ty-descanso .w{color:var(--muted);opacity:.7}
+.nr-c2.today{box-shadow:0 0 0 2px var(--acc)}
+.nr-c2.sel{box-shadow:0 0 0 2px #fff}
+.nr-c2row .tot{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:3px;padding:0 6px 0 8px;border-left:3px solid var(--pc,#444);min-width:0}
+.nr-c2row .tot b{font:600 17px var(--fd);letter-spacing:-.03em}
+.nr-c2row .tot b::after{content:" km";font:500 11px var(--fu);color:var(--muted)}
+.nr-c2row .tot small{font-size:10.5px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nr-c2row .tot .pb{display:block;position:relative;width:100%;height:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.nr-c2row .tot .pb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:var(--acc);border-radius:999px}
+.nr-cal2 .nr-caldet{margin:2px 3px 8px}
+@media (prefers-reduced-motion:no-preference){.nr-cal2 .nr-caldet{animation:nrIn .3s var(--ease) both}}
+@media (max-width:640px){
+.nr-calkey .ttl{min-width:0;width:100%}
+.nr-c2row{grid-template-columns:repeat(7,minmax(0,1fr)) 44px;gap:4px;padding:2px}
+.nr-c2{min-height:56px;padding:5px;border-radius:11px}
+.nr-c2 .w{display:none}
+.nr-c2 .k{font-size:15px}
+.nr-c2 .n em{display:none}
+.nr-c2 .ck{width:14px;height:14px;font-size:8px;top:4px;right:4px}
+.nr-c2row .tot{padding:0 2px 0 5px}
+.nr-c2row .tot b{font-size:13px}.nr-c2row .tot b::after{content:""}
+.nr-c2row .tot small{display:none}
+.nr-c2head span{font-size:11px}}
+/* ---------- carrera / guía ---------- */
+.nr-ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.nr-evi{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--r-lg);background:var(--s1);border:1px solid var(--line)}
+.nr-evd{display:flex;align-items:baseline;gap:6px}
+.nr-evd b{font:500 40px/1 var(--fd);letter-spacing:-.05em}
+.nr-evd span{font-size:12.5px;font-weight:600;color:var(--muted)}
+.nr-evi.big{background:var(--acc);color:var(--ink);border-color:transparent}.nr-evi.big .nr-evd span,.nr-evi.big .nr-evx{color:rgba(0,0,0,.62)}.nr-evi.big .nr-evx b{color:var(--ink)}
+.nr-evt{font-size:15px;font-weight:600}
+.nr-evx{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.nr-evx b{color:var(--acc)}
+.nr-food{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.nr-food h3{font:600 17px var(--fd);letter-spacing:-.015em;margin:10px 0 8px}
+.nr-food ul{margin:0;padding-left:17px;font-size:13px;line-height:1.6;color:var(--sub)}
+.nr-food li b{color:var(--fg)}
+.nr-tag{display:inline-block;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(198,243,107,.13);color:var(--acc)}
+.nr-tips{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.nr-tips li{background:var(--s1);border:1px solid var(--line);border-radius:var(--r-md);padding:15px;font-size:13px;line-height:1.5;color:var(--sub)}
+.nr-tips b{color:var(--fg);display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:14.5px}
+.nr-tips li span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--s3);color:var(--acc);font:700 11px var(--fd)}
+.nr-sec{font:600 22px/1.15 var(--fd);letter-spacing:-.03em;margin:14px 2px 2px}
+/* ---------- tabla ---------- */
+.nr-tw{overflow-x:auto}
+.nr-table{width:100%;border-collapse:collapse;font-size:13px}
+.nr-table th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);padding:6px 8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.nr-table td{padding:12px 8px;border-bottom:1px solid rgba(255,255,255,.04);white-space:nowrap}
+.nr-table tbody tr{transition:background .15s}.nr-table tbody tr:hover{background:rgba(255,255,255,.03)}
+.nr-table td.nm{white-space:normal;min-width:130px;font-weight:600}
+.nr-table td.nm i{margin-right:9px;vertical-align:1px}
+.nr-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.nr-foot{font-size:12.5px;color:var(--muted);line-height:1.6;padding:4px 2px}
+.nr-foot summary{cursor:pointer;color:var(--sub);font-weight:600;min-height:44px;display:flex;align-items:center}
+.nr-foot p{margin:8px 0}
+/* ---------- estado de carga ---------- */
+.nr-status{display:none}
+.nr-status.on{display:flex;align-items:center;gap:10px;margin:-6px 0 14px;padding:11px 16px;border-radius:999px;background:rgba(125,167,255,.12);color:#cfdcff;font-size:13px;font-weight:600}
+.nr-status.on::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--bike)}
+.nr-status.soft{background:transparent;color:var(--muted);padding:2px 6px;margin:-10px 0 8px;font-weight:500}
+.nr-status.err{background:rgba(255,92,92,.12);color:#ffc9c9}.nr-status.err::before{background:var(--bad)}
+/* ---------- movimiento ---------- */
+@media (prefers-reduced-motion:no-preference){
+.nr-tab{transition:background .25s,color .25s}
+.nr-panel:not([hidden]) .nr-bento>*,.nr-panel:not([hidden])>*{animation:nrIn .5s var(--ease) both}
+.nr-panel:not([hidden]) .nr-bento>*:nth-child(2){animation-delay:.05s}.nr-panel:not([hidden]) .nr-bento>*:nth-child(3){animation-delay:.1s}.nr-panel:not([hidden]) .nr-bento>*:nth-child(4){animation-delay:.15s}.nr-panel:not([hidden]) .nr-bento>*:nth-child(5){animation-delay:.2s}.nr-panel:not([hidden]) .nr-bento>*:nth-child(n+6){animation-delay:.25s}
+@keyframes nrIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.nr-status.on::before{animation:nrBlink 1.2s ease-in-out infinite}@keyframes nrBlink{50%{opacity:.25}}
+.nr-icuprev[open] pre,.nr-more[open] .nr-alist{animation:nrIn .3s var(--ease) both}}
+@media (max-width:640px){.nr{padding:12px 10px 56px}.nr-card{padding:16px}.nr-card.lime{padding:18px}.nr-race .nr-display{font-size:64px}.nr-hoy-t{font-size:22px}.nr-hoy-km b{font-size:46px}.nr-tab{padding:11px 12px;font-size:13px}}
+@media print{.nr{background:#fff;color:#111}.nr-tabs{display:none}.nr-panel{break-before:page}}
+</style>
+</head>
+<body>
+<div id="dash-root">
+<div class="nr" id="nr">
+<div class="nr-wrap">
+
+<header class="nr-head" id="cabecera">
+  <div class="nr-brand">
+    <div class="nr-logo">NR</div>
+    <div><h1>NextRun</h1><p>Plan maratón · Barcelona 2027</p></div>
+  </div>
+  <span class="nr-fase" data-draw="kv" data-source="kpis" data-field="fase" data-row="0">—</span>
+</header>
+
+<nav class="nr-tabs" id="nr-tabs" role="tablist" aria-label="Secciones">
+  <button class="nr-tab on" role="tab" aria-selected="true" data-tab="hoy">Hoy</button>
+  <button class="nr-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="plan">Plan</button>
+  <button class="nr-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="progreso">Progreso</button>
+  <button class="nr-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="calendario">Calendario</button>
+  <button class="nr-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="carrera">Carrera</button>
+</nav>
+
+<div class="nr-status" id="estado" data-draw="estado" data-source="acts" role="status" aria-live="polite"></div>
+
+<!-- ===================== HOY ===================== -->
+<section class="nr-panel" data-panel="hoy" id="hoy" role="tabpanel">
+ <div class="nr-bento">
+
+  <article class="nr-card lime s7" id="objetivo-semanal">
+    <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span><h2 class="nr-h">Objetivo semanal</h2><span class="nr-chip">Lun – Dom</span></div>
+    <div class="nr-wg">
+      <div>
+        <div class="nr-display"><span data-draw="kv" data-count data-source="kpis" data-field="km_semana" data-row="0" data-fmt="n1">—</span><span class="u">/ <span data-draw="kv" data-source="kpis" data-field="objetivo_semana" data-row="0" data-fmt="n0">—</span> km</span></div>
+        <div class="nr-wg-meta">
+          <div><span class="nr-num" data-draw="kv" data-source="kpis" data-field="restante_semana" data-row="0" data-fmt="n1">—</span><small>km restantes</small></div>
+          <div><span class="nr-num" data-draw="kv" data-source="kpis" data-field="media4" data-row="0" data-fmt="n1">—</span><small>km media 4 semanas</small></div>
+        </div>
+        <div class="nr-track"><i data-draw="bar" data-source="kpis"></i></div>
+      </div>
+      <div class="nr-wg-ring">
+        <div data-draw="ring" data-source="kpis"></div>
+        <span class="pct"><span><span data-draw="kv" data-source="kpis" data-field="pct_semana" data-row="0" data-fmt="n0">—</span><small>%</small></span></span>
+      </div>
+    </div>
+    <div class="nr-chart nr-semdias" data-draw="semdias" data-source="sesiones"></div>
+  </article>
+
+  <article class="nr-card deep s5" id="sesion-hoy">
+    <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><h2 class="nr-h">Sesión de hoy</h2></div>
+    <div data-draw="hoy" data-source="sesiones workouts" style="min-height:190px"></div>
+  </article>
+
+  <article class="nr-card s4 nr-race" id="cuenta-atras">
+    <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4h12l-2.5 4L17 12H5"/></svg></span><h2 class="nr-h">Zurich Marató Barcelona</h2></div>
+    <div><span class="nr-display" data-draw="kv" data-count data-source="kpis" data-field="dias_carrera" data-row="0" data-fmt="n0">—</span><span class="u">días</span></div>
+    <div class="when"><span class="nr-chip">Dom 14 mar 2027</span><span class="nr-chip">Salida 8:30</span><span class="nr-chip"><span data-draw="kv" data-source="kpis" data-field="semanas_carrera" data-row="0" data-fmt="n0">—</span> semanas</span></div>
+  </article>
+
+  <article class="nr-card paper s4 nr-pred" id="prediccion">
+    <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span><h2 class="nr-h">Predicción</h2></div>
+    <span class="nr-display" data-draw="kv" data-source="kpis" data-field="pred_real" data-row="0">—</span>
+    <p class="rg">Rango <span data-draw="kv" data-source="kpis" data-field="pred_rango" data-row="0">—</span> · según <span data-draw="kv" data-source="kpis" data-field="ref_nombre" data-row="0">—</span></p>
+    <div class="nr-paces">
+      <div><small>Maratón</small><span class="nr-num" data-draw="kv" data-source="kpis" data-field="ritmo_mp" data-row="0">—</span></div>
+      <div><small>Media</small><span class="nr-num" data-draw="kv" data-source="kpis" data-field="ritmo_media" data-row="0">—</span></div>
+      <div><small>Suave</small><span class="nr-num xs" data-draw="kv" data-source="kpis" data-field="ritmo_suave" data-row="0">—</span></div>
+    </div>
+  </article>
+
+  <article class="nr-card s4" id="claves">
+    <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><h2 class="nr-h">Tu forma</h2></div>
+    <div class="nr-minis">
+      <div class="nr-mini" id="k-larga"><div class="top"><span class="nr-lbl">Tirada máx.</span></div><div class="nr-num"><span data-draw="kv" data-count data-source="kpis" data-field="larga6" data-row="0" data-fmt="n1">—</span><small>km</small></div><div class="s">6 semanas · meta 33</div></div>
+      <div class="nr-mini" id="k-media"><div class="top"><span class="nr-lbl">Km desde sep</span></div><div class="nr-num"><span data-draw="kv" data-count data-source="kpis" data-field="km_total" data-row="0" data-fmt="n0">—</span><small>km</small></div><div class="s">Solo carrera</div></div>
+      <div class="nr-mini" id="k-rodaje"><div class="top"><span class="nr-lbl">Ritmo rodajes</span></div><div class="nr-num"><span data-draw="kv" data-source="kpis" data-field="ritmo_rodaje" data-row="0">—</span><small>/km</small></div><div class="s">Últimos 28 días</div></div>
+      <div class="nr-mini" id="k-cad"><div class="top"><span class="nr-lbl">Cadencia</span></div><div class="nr-num"><span data-draw="kv" data-count data-source="kpis" data-field="cadencia_spm" data-row="0" data-fmt="n0">—</span><small>ppm</small></div><div class="s">Meta 170–175</div></div>
+    </div>
+  </article>
+
+  <article class="nr-card s12" id="camino">
+    <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a4 4 0 0 0 0-8h-2a4 4 0 0 1 0-8h6"/></svg></span><h2 class="nr-h">Camino a la meta</h2><span class="nr-chip">16 semanas</span></div>
+    <div class="nr-chart h100" data-draw="fases" data-source="semanas"></div>
+    <div class="nr-legend"><span><i style="background:#62d2c3"></i>Base</span><span><i style="background:#7da7ff"></i>Desarrollo</span><span><i style="background:#ff9f5a"></i>Específica</span><span><i style="background:#4a4a54"></i>Descarga</span><span><i style="background:#a1a1aa"></i>Afinamiento</span><span><i style="background:#ff6fa0"></i>Carrera</span></div>
+  </article>
+
+  <section class="s12" id="alertas">
+    <div class="nr-ch" style="margin:8px 2px 10px"><h2 class="nr-h">Tu entrenador</h2></div>
+    <div class="nr-alerts" data-draw="alertas" data-source="alertas" style="min-height:80px"></div>
+  </section>
+
+ </div>
+</section>
+
+<!-- ===================== PLAN ===================== -->
+<section class="nr-panel" data-panel="plan" id="plan" role="tabpanel" hidden>
+ <div class="nr-bento">
+  <article class="nr-card s7" id="semana">
+    <div data-draw="semana" data-source="sesiones workouts" style="min-height:700px"></div>
+    <p class="nr-cs" style="margin-top:14px">Cápsula clara = km previstos · cápsula llena = km hechos · círculo azul = bici. Mar y Jue con gym, Mié calidad, Sáb tirada larga, Dom bici. Se reajusta solo si te desvías.</p>
+  </article>
+  <article class="nr-card nr-garmin s5" id="garmin">
+    <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="4"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 9v3l2 1"/></svg></span><h2 class="nr-h">Entrenos a tu Garmin</h2><span class="nr-chip">intervals.icu</span></div>
+    <p class="nr-cs" style="margin:0 0 12px">Cada sesión tiene un botón que copia el entreno ya estructurado (calentamiento, series y ritmos). Configúralo una vez:</p>
+    <ol class="nr-steps">
+      <li><b>Crea tu cuenta</b> en intervals.icu y en Ajustes conecta <b>Strava</b> y <b>Garmin Connect</b>.</li>
+      <li>En la conexión de Garmin activa <b>«Upload planned workouts»</b>.</li>
+      <li>En Ajustes → Carrera pon tu <b>ritmo umbral</b> en <b data-draw="kv" data-source="kpis" data-field="ritmo_umbral" data-row="0">—</b>/km: así Garmin respeta mejor los ritmos.</li>
+      <li>Pulsa <b>⌚ Enviar a Garmin</b>, en intervals.icu toca el día → <b>Add workout</b> → pega en la descripción y guarda.</li>
+    </ol>
+  </article>
+ </div>
+</section>
+
+<!-- ===================== PROGRESO ===================== -->
+<section class="nr-panel" data-panel="progreso" id="progreso" role="tabpanel" hidden>
+ <div class="nr-bento">
+  <article class="nr-card s8" id="volumen">
+    <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><h2 class="nr-h">Kilómetros por semana</h2>
+      <div class="nr-seg" role="group" aria-label="Periodo"><button type="button" class="on" aria-pressed="true" data-range="reciente">8 semanas</button><button type="button" aria-pressed="false" data-range="todo">Temporada</button></div></div>
+    <div class="nr-chart h250" data-draw="vol" data-source="semanas"></div>
+    <div class="nr-legend"><span><i style="background:#c6f36b"></i>Corrido</span><span><i style="background:#fff"></i>Esta semana</span><span><i style="background:rgba(98,210,195,.35)"></i>Objetivo (color de la fase)</span><span><i style="background:#ff6fa0"></i>Pruebas</span></div>
+  </article>
+  <article class="nr-card s4" id="constancia">
+    <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span><h2 class="nr-h">Constancia</h2><span class="nr-chip">12 semanas</span></div>
+    <div class="nr-chart h200" data-draw="constancia" data-source="acts"></div>
+    <div class="nr-legend"><span><i style="background:#1c1c20"></i>Sin carrera</span><span><i style="background:rgba(198,243,107,.45)"></i>Corta</span><span><i style="background:#c6f36b"></i>Larga</span></div>
+  </article>
+  <article class="nr-card s6" id="escalera">
+    <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg></span><h2 class="nr-h">Escalera hacia los 42 km</h2></div>
+    <div class="nr-chart h86" data-draw="escalera" data-source="kpis"></div>
+    <div class="nr-ladder">
+      <div><span class="nr-num" style="color:#b48cff" data-draw="kv" data-source="kpis" data-field="larga6" data-row="0" data-fmt="n1">—</span><small>Máx. reciente</small></div>
+      <div><span class="nr-num" data-draw="kv" data-source="kpis" data-field="larga_semana" data-row="0" data-fmt="n1">—</span><small>▼ Esta semana</small></div>
+      <div><span class="nr-num" style="color:#ff9f5a">33</span><small>▼ Pico del plan</small></div>
+    </div>
+  </article>
+  <article class="nr-card s6" id="zonas">
+    <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><h2 class="nr-h">Zonas de ritmo</h2><span class="nr-chip">28 días</span></div>
+    <div class="nr-chart h120" data-draw="zonas" data-source="zonas"></div>
+  </article>
+  <article class="nr-card s12" id="ritmos">
+    <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span><h2 class="nr-h">Ritmo de cada salida</h2></div>
+    <div class="nr-chart h230" data-draw="ritmo" data-source="acts kpis"></div>
+    <div class="nr-legend"><span><i style="background:#62d2c3"></i>Rodaje</span><span><i style="background:#ff9f5a"></i>Cerca del ritmo maratón o más rápido</span><span><i style="background:#b48cff"></i>18 km o más</span><span>Arriba = más rápido · tamaño = km</span></div>
+  </article>
+  <article class="nr-card s12 nr-tw" id="actividades">
+    <div class="nr-ch"><h2 class="nr-h">Últimas actividades</h2><span class="nr-chip">Mejor ref. <span data-draw="kv" data-source="kpis" data-field="ref_tiempo" data-row="0">—</span></span></div>
+    <table class="nr-table" data-source="acts" data-row-key="id">
+      <thead><tr><th>Fecha</th><th data-field="nombre">Actividad</th><th class="num">Km</th><th class="num">Ritmo</th><th class="num" data-field="esfuerzo">Esfuerzo</th></tr></thead>
+      <tbody data-draw="tabla"></tbody>
+    </table>
+  </article>
+ </div>
+</section>
+
+<!-- ===================== CALENDARIO ===================== -->
+<section class="nr-panel" data-panel="calendario" id="calendario" role="tabpanel" hidden>
+  <article class="nr-card">
+    <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span><h2 class="nr-h">16 semanas hasta Barcelona</h2></div>
+    <div class="nr-calkey">
+      <div class="grp"><span class="ttl">Tipo de sesión</span>
+        <span class="kc" style="--tc:#62d2c3"><i></i>Rodaje suave</span><span class="kc" style="--tc:#ff9f5a"><i></i>Calidad (series)</span><span class="kc" style="--tc:#b48cff"><i></i>Tirada larga</span><span class="kc" style="--tc:#7da7ff"><i></i>Bici</span><span class="kc" style="--tc:#ff6fa0"><i></i>Prueba / carrera</span>
+      </div>
+      <div class="grp"><span class="ttl">Estado</span>
+        <span class="ks done">Relleno = hecho ✓</span><span class="ks pend">Suave = pendiente</span><span class="ks miss">Discontinuo = no hecho</span><span class="ks">⌚ enviado a Garmin</span>
+      </div>
+      <p class="nr-cs" style="margin:0">El número grande son los km (los reales si ya lo hiciste). Toca un día para ver la sesión.</p>
+    </div>
+    <div data-draw="cal" data-source="sesiones workouts" style="min-height:900px"></div>
+  </article>
+</section>
+
+<!-- ===================== CARRERA ===================== -->
+<section class="nr-panel" data-panel="carrera" id="carrera" role="tabpanel" hidden>
+  <h2 class="nr-sec" style="margin-top:0">Pruebas e hitos</h2>
+  <div class="nr-ev" id="pruebas">
+    <div class="nr-evi"><div class="nr-evd"><b>16</b><span>ene</span></div><div><div class="nr-evt">Test 10K</div><div class="nr-evx">Sábado, solo o en carrera popular. Recalibra tus ritmos en cuanto lo subas a Strava.</div></div></div>
+    <div class="nr-evi"><div class="nr-evd"><b>14</b><span>feb</span></div><div><div class="nr-evt">Hyundai Mitja Marató Barcelona</div><div class="nr-evx">Ensayo general a ritmo de media <b data-draw="kv" data-source="kpis" data-field="ritmo_media" data-row="0">—</b>/km: zapatillas, desayuno y geles del día D.</div></div></div>
+    <div class="nr-evi"><div class="nr-evd"><b>20</b><span>feb</span></div><div><div class="nr-evt">Última tirada larga seria</div><div class="nr-evx">28–32 km con tramo a ritmo maratón. Después, afinamiento.</div></div></div>
+    <div class="nr-evi big"><div class="nr-evd"><b>14</b><span>mar · 8:30</span></div><div><div class="nr-evt">Zurich Marató Barcelona</div><div class="nr-evx">Objetivo actual <b data-draw="kv" data-source="kpis" data-field="pred_rango" data-row="0">—</b>. Primeros 10 km 5″/km más lento.</div></div></div>
+  </div>
+
+  <h2 class="nr-sec" id="nutricion">Nutrición e hidratación</h2>
+  <div class="nr-food">
+    <div class="nr-card"><span class="nr-tag">Día a día</span><h3>Base de la dieta</h3><ul><li>Hidratos <b>5–7 g/kg</b>; <b>7–10 g/kg</b> en semanas de 50+ km.</li><li>Proteína <b>1,6–2 g/kg</b> en 4 tomas.</li><li>Fruta, verdura, legumbre y cereal integral a diario.</li><li>Hierro y calcio/vit. D: claves en fondistas.</li></ul></div>
+    <div class="nr-card"><span class="nr-tag">Recuperación</span><h3>Antes y después</h3><ul><li>2–3 h antes: hidratos, poca fibra y grasa.</li><li>Tras calidad o larga: <b>1 g/kg</b> hidratos + <b>20–30 g</b> proteína.</li><li>Madrugones: plátano o tostada con miel.</li><li>Duerme <b>7–9 h</b>.</li></ul></div>
+    <div class="nr-card"><span class="nr-tag">Tiradas largas</span><h3>Entrena el estómago</h3><ul><li>Más de 90′: <b>60–90 g/h</b> de hidratos.</li><li>Gel cada <b>25–35′</b>, prueba los de la carrera.</li><li>Agua <b>400–800 ml/h</b> + sales si sudas mucho.</li><li>No pierdas más del 2 % de peso.</li></ul></div>
+    <div class="nr-card"><span class="nr-tag">11–14 marzo</span><h3>Carga y día D</h3><ul><li>36–48 h antes: <b>8–10 g/kg</b> de hidratos.</li><li>Desayuno a las 5:30: <b>1–2 g/kg</b> + café.</li><li>Gel 15′ antes y cada <b>30–40′</b>.</li><li>Nada nuevo el día de la carrera.</li></ul></div>
+  </div>
+
+  <h2 class="nr-sec" id="consejos">Consejos para mejorar</h2>
+  <ul class="nr-tips">
+    <li><b><span>01</span>80/20</b>80 % de tus km suaves y conversacionales. Intensidad solo el miércoles.</li>
+    <li><b><span>02</span>Sube poco a poco</b>Máx. +10–15 % por semana y descarga cada 3–4.</li>
+    <li><b><span>03</span>Reparte la carga</b>La larga, como mucho la mitad de tus km semanales.</li>
+    <li><b><span>04</span>Fuerza 2×/semana</b>Glúteo, gemelo, sóleo y core. Hasta 10 días antes.</li>
+    <li><b><span>05</span>Bici suave</b>Domingo en Z2 y cadencia alta, sin convertirla en otra sesión dura.</li>
+    <li><b><span>06</span>Zapatillas</b>Rueda las de carrera 60–100 km antes; cambia las de entreno hacia los 700 km.</li>
+    <li><b><span>07</span>Escucha las señales</b>Dolor que cambia la pisada o dura 48 h: para y consulta a un fisio.</li>
+    <li><b><span>08</span>Ensaya el día D</b>Usa la Mitja: hora, desayuno, ropa, geles y ritmo.</li>
+  </ul>
+
+  <details class="nr-foot" id="metodo">
+    <summary>Cómo se calcula</summary>
+    <p><b>Predicción:</b> fórmula de Riegel (T₂ = T₁ × (42,195 / D₁)^1,06) con tu mejor esfuerzo de 5 km o más de los últimos 150 días, más un 6 % por volumen aún bajo.</p>
+    <p><b>Plan:</b> 16 semanas con pico de 60 km. El objetivo semanal se limita a +12 % sobre tu volumen real; la larga, a la mitad del objetivo.</p>
+    <p><b>Ritmos:</b> maratón = predicción ÷ 42,195; media = MP − 12″; umbral = MP − 20″; suave = MP + 45–75″. Zonas: suave &gt; MP + 30″, moderado MP + 10–30″, maratón ±10″, rápido &lt; MP − 10″.</p>
+    <p><b>Cadencia:</b> Strava da cadencia por pierna; aquí se duplica.</p>
+    <p><b>Datos:</b> GitHub descarga tus actividades de Strava cada hora. Esta página solo publica fecha, deporte, km, tiempo, ritmo, desnivel, esfuerzo y cadencia: sin nombres de actividad, horas ni rutas GPS.</p>
+  </details>
+</section>
+
+<div class="nr-sync" id="nr-sync"></div>
+</div>
+</div>
+</div>
+<script src="dash-shim.js"></script>
+<script src="calcs.js"></script>
+<script src="draw.js"></script>
+</body>
+</html>
