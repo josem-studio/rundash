@@ -11,6 +11,10 @@ done
 mkdir -p /root/.hermes/skills/personal/reel-a-peli/scripts
 curl -fsSL $B/reel-a-peli/scripts/reel.py -o /root/.hermes/skills/personal/reel-a-peli/scripts/reel.py
 
+echo '== Copia de seguridad diaria (4:10) =='
+mkdir -p /root/copias && chmod 700 /root/copias
+curl -fsSL https://raw.githubusercontent.com/josem-studio/rundash/main/hermes/hacer-copia.sh -o /root/copias/hacer-copia.sh && chmod 700 /root/copias/hacer-copia.sh && echo '   ✓ preparada' 
+
 echo '== Herramienta para leer reels (yt-dlp) =='
 if ! command -v yt-dlp >/dev/null; then
   command -v pip3 >/dev/null || apt-get install -y python3-pip >/dev/null 2>&1
