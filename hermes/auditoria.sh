@@ -21,7 +21,11 @@ done
 [ -f /root/Peliculas-y-series-por-ver.md ] && echo "   Fichas en la lista: $(grep -cE "^\**\s*[MSAJ]-[0-9]+" /root/Peliculas-y-series-por-ver.md)"
 [ -f /root/videoclub/pelis.json ] && echo "   Estantería videoclub: $(python3 -c "import json;print(len(json.load(open(\"/root/videoclub/pelis.json\"))))") títulos"
 echo "   Sesiones de chat: $(ls -1 $H/sessions 2>/dev/null | wc -l) · base de datos: $(du -h $H/state.db 2>/dev/null | cut -f1)"
-echo "   Habilidades propias:"; find $H/skills -name SKILL.md -newer $H/hermes-agent/README.md 2>/dev/null | sed "s#$H/skills/#      #; s#/SKILL.md##" | sort | head -40
+echo "   Habilidades propias (no vienen de serie):"
+for d in $(find $H/skills -name SKILL.md 2>/dev/null | xargs -r -n1 dirname); do
+  n=$(basename $d); find $H/hermes-agent -path "*skills*/$n/SKILL.md" 2>/dev/null | grep -q . || echo "      ${d#$H/skills/}"
+done | sort | head -40
+echo "   Total de habilidades: $(find $H/skills -name SKILL.md 2>/dev/null | wc -l)"
 echo "   Otros archivos tuyos en /root:"; find /root -maxdepth 2 \( -name "*.md" -o -name "*.json" -o -name "*.py" -o -name "*.sh" \) -not -path "*/.hermes/*" -not -path "*/node_modules/*" -not -path "/root/rundash/*" -not -path "/root/videoclub/*" 2>/dev/null | sed "s#^#      #" | head -30
 
 echo "== 3. Seguridad =="
