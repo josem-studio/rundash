@@ -19,7 +19,7 @@ fi
 command -v yt-dlp >/dev/null && echo \"   ✓ yt-dlp \$(yt-dlp --version)\" || echo '   ✗ yt-dlp no se pudo instalar (reel.py funciona igual sin él)'
 
 echo '== Habilidades oficiales opcionales =='
-for s in research/rss-feeds devops/watchers social-media/reddit-reading health/fitness-nutrition; do
+for s in research/rss-feeds devops/watchers social-media/reddit-reading health/fitness-nutrition software-development/hermes-agent-skill-authoring; do
   hermes skills install official/\$s --yes >/tmp/skill.log 2>&1 && echo \"   ✓ \$s\" || { echo \"   ✗ \$s:\"; tail -3 /tmp/skill.log | sed 's/^/      /'; }
 done
 
