@@ -399,9 +399,17 @@ def leer_md(texto):
             m = BLOQUE.match(l)
             if m:
                 letra, num, resto = m.groups()
-                es, _, orig = resto.partition(" / ")
+                limpio = re.sub(r"\[\d+\]", "", re.sub(r"[*_`]+", "", resto)).strip()
+                alt = []
+                m2 = re.match(r"(.+?)\s*\(([^()]+)\)\s*$", limpio)       # «Título (Original / Otro)»
+                if m2:
+                    es, alt = m2.group(1), [x.strip() for x in m2.group(2).split("/")]
+                else:
+                    es, _, o = limpio.partition(" / ")                 # «Título / Original»
+                    alt = [x.strip() for x in o.split("/")] if o else []
+                latinos = [x for x in alt if x and re.search(r"[A-Za-zÀ-ÿ]", x) and not re.search(r"[\u3040-\u30ff\u4e00-\u9fff]", x)]
                 cur = {"md_id": f"{letra}-{num}", "tipo": {"S": "tv", "J": "game", "A": None}.get(letra, "movie"),
-                       "titulo": re.sub(r"[*_`]+", "", es).strip(), "original": re.sub(r"[*_`]+", "", orig).strip(),
+                       "titulo": es.strip(), "original": latinos[0] if latinos else "", "otros": latinos[1:],
                        "anio": None, "visto": False}
                 out.append(cur)
                 continue
@@ -420,9 +428,14 @@ def leer_md(texto):
                 elif k == "estado":
                     cur["visto"] = _visto_de(v)
         for e in out:
-            base = e["original"] or e["titulo"]
-            e["texto"] = f"{base} {e['anio']}" if e["anio"] else base
-            e["alternativo"] = f"{e['titulo']} {e['anio']}" if e["anio"] else e["titulo"]
+            y = f" {e['anio']}" if e["anio"] else ""
+            nombres = [e["original"], *e.get("otros", []), e["titulo"], re.sub(r"\s*\([^)]*\)", "", e["titulo"])]
+            vistos_n, cands = set(), []
+            for n in nombres:
+                if n and _norm(n) not in vistos_n:
+                    vistos_n.add(_norm(n)); cands.append(n + y)
+            e["candidatos"] = cands
+            e["texto"], e["alternativo"] = cands[0], (cands[1] if len(cands) > 1 else None)
         return out
     # --- listas sencillas ---
     tipo, out = None, []
@@ -460,6 +473,12 @@ def sincronizar_md():
     if not ruta:
         return 0
     estado = _estado()
+    LECTOR = 2
+    if estado.get("lector") != LECTOR:
+        # El lector del archivo ha mejorado: se vuelven a emparejar todas las fichas (las portadas siguen en caché)
+        guardar([p for p in leer() if not p.get("md_id")])
+        estado = {"ruta": estado.get("ruta"), "lector": LECTOR}
+        _guardar_estado(estado)
     mtime = os.path.getmtime(ruta)
     if estado.get("mtime") == mtime and estado.get("ruta") == ruta:
         return 0
@@ -474,10 +493,11 @@ def sincronizar_md():
                 vistos[mid] = e["visto"]
             continue
         try:
-            p, nueva = anadir(e["texto"], tipo=e["tipo"], visto=e["visto"])
-            if not p.get("id") and e.get("alternativo") and e["alternativo"] != e["texto"]:
+            for i, c in enumerate(e.get("candidatos") or [e["texto"]]):
+                p, nueva = anadir(c, tipo=e["tipo"], visto=e["visto"])
+                if p.get("id") or i == len(e.get("candidatos") or [1]) - 1:
+                    break
                 quitar(p["key"])
-                p, nueva = anadir(e["alternativo"], tipo=e["tipo"], visto=e["visto"])
         except Exception:
             completo = False
             break  # sin conexión: se reintenta la próxima vez
