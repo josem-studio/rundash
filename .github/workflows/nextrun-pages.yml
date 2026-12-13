@@ -1,7 +1,7 @@
 name: NextRun · web
 on:
   schedule:
-    - cron: "17 * * * *"   # cada hora
+    - cron: "17 * * * *"   # cada hora (GitHub a veces lo retrasa o se lo salta: el Redmi lo lanza también)
   workflow_dispatch:
   push:
     branches: [main]
@@ -12,7 +12,7 @@ permissions:
   id-token: write
 concurrency:
   group: nextrun-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,6 +28,9 @@ jobs:
           STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
           STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
           STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PAGES_URL: https://josem-studio.github.io/rundash/nextrun/
         run: node scripts/nextrun/build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:

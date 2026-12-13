@@ -38,8 +38,16 @@ export function resumen(store) {
   const semana = hoy ? sesiones.filter((s) => s.semana === hoy.semana) : [];
   const pick = (s) => s && { fecha: s.fecha, dia: s.dia, tipo: s.tipo, titulo: s.titulo, detalle: s.detalle, km_plan: s.km_plan, km_real: s.km_real, bici_real: s.bici_real, estado: s.estado };
   const cur = semanas.find((s) => s.estado === "actual") || null;
+  const pace = (x) => (x ? `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, "0")}` : null);
+  const ultimas = [...(store.acts || [])].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))).slice(0, 6).map((a) => ({
+    fecha: String(a.fecha).slice(0, 10), deporte: /Ride/.test(a.deporte) ? "bici" : /Run/.test(a.deporte) ? "carrera" : a.deporte,
+    km: Math.round(a.km * 10) / 10, tiempo_min: Math.round(a.tiempo_s / 60), ritmo: pace(a.ritmo_s), esfuerzo: a.esfuerzo,
+  }));
   return {
     generado: new Date().toISOString(),
+    generado_local: new Date().toLocaleString("es-ES", { timeZone: "Europe/Madrid" }),
+    ultima_actividad: ultimas[0] || null,
+    ultimas_actividades: ultimas,
     hoy: pick(hoy),
     manana: pick(manana),
     siguiente: pick(next),

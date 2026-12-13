@@ -2,10 +2,17 @@
 // MODE=manana → qué toca hoy y cómo va la semana. MODE=noche → balance del día y avisos.
 import { fetchAnswer } from "./strava.mjs";
 import { compute, resumen } from "./engine.mjs";
+import { enviar, n1, esc, horaLocal, yaEnviadoHoy } from "./tg.mjs";
 
-const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, MODE = "manana", DRY_RUN, DASH_URL = "" } = process.env;
-const n1 = (x) => (x == null ? "—" : String(Math.round(x * 10) / 10).replace(".", ","));
-const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const { MODE = "manana", FORZAR, DASH_URL = "" } = process.env;
+
+// Solo dentro de su franja: si GitHub lanza el aviso con horas de retraso, mejor no mandarlo.
+const FRANJA = { manana: [5, 11.5], noche: [20, 24] }[MODE];
+if (FORZAR !== "true" && FRANJA) {
+  const h = horaLocal();
+  if (h < FRANJA[0] || h >= FRANJA[1]) { console.log(`Fuera de la franja de «${MODE}» (${h.toFixed(1)} h): no se envía.`); process.exit(0); }
+  if (await yaEnviadoHoy(`Telegram ${MODE}`)) { console.log(`El aviso «${MODE}» ya salió hoy.`); process.exit(0); }
+}
 
 const { answer, rotated } = await fetchAnswer();
 const R = resumen(await compute(answer));
@@ -37,12 +44,5 @@ if (MODE === "noche") {
 if (rotated) L.push("", "🔑 Strava ha cambiado tu token: actualiza el secreto STRAVA_REFRESH_TOKEN en GitHub.");
 if (DASH_URL) L.push("", `<a href="${DASH_URL}">Abrir NextRun</a>`);
 
-const text = L.join("\n");
-if (DRY_RUN) { console.log(text); process.exit(0); }
-if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) throw new Error("Faltan los secretos TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID.");
-const r = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-  method: "POST", headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text, parse_mode: "HTML", disable_web_page_preview: true }),
-});
-if (!r.ok) throw new Error("Telegram respondió HTTP " + r.status);
+await enviar(L.join("\n"));
 console.log("OK · mensaje enviado");

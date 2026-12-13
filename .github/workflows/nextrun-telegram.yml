@@ -1,8 +1,10 @@
 name: NextRun · Telegram
+run-name: Telegram ${{ inputs.mode || (github.event.schedule == '31 6 * * *' && 'manana' || 'noche') }}
 on:
   schedule:
-    - cron: "31 6 * * *"    # 7:31 en Madrid (8:31 en horario de verano)
-    - cron: "31 20 * * *"   # 21:31 en Madrid (22:31 en horario de verano)
+    # Respaldo: el Redmi los lanza a su hora (7:25 y 22:25). Si GitHub llega tarde o repetido, el script no envía.
+    - cron: "31 6 * * *"    # 7:31 en Madrid en invierno
+    - cron: "31 21 * * *"   # 22:31 en Madrid en invierno
   workflow_dispatch:
     inputs:
       mode:
@@ -10,8 +12,13 @@ on:
         type: choice
         options: [manana, noche]
         default: manana
+      forzar:
+        description: "Enviar aunque esté fuera de hora o ya se haya enviado hoy"
+        type: boolean
+        default: false
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: nextrun-telegram
 jobs:
@@ -26,8 +33,10 @@ jobs:
           node-version: 22
       - name: Enviar recordatorio
         env:
-          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '31 6 * * *' && 'manana' || 'noche') }}
+          MODE: ${{ inputs.mode || (github.event.schedule == '31 6 * * *' && 'manana' || 'noche') }}
+          FORZAR: ${{ inputs.forzar }}
           DASH_URL: https://josem-studio.github.io/rundash/nextrun/
+          GITHUB_TOKEN: ${{ github.token }}
           STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
           STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
           STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
