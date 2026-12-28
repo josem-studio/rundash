@@ -184,7 +184,7 @@ dash.calc('sesiones', {
     const DIAS = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
     const gymA = 'Gym: sentadilla, peso muerto rumano, gemelos y core (40′)';
     const gymB = 'Calistenia: dominadas, fondos, zancadas, plancha (35′)';
-    const qual = (f, i) => f === 'Base' ? `Fartlek 10×1′ vivo (~${P(mp - 25)}) / 1′ suave`
+    const qual = (f, i) => f === 'Base' ? `Fartlek 10×200 m vivo (~${P(mp - 25)}) / 100 m suave`
       : f === 'Desarrollo' ? (i % 2 ? `Umbral 3×10′ a ${P(mp - 20)}, rec. 2′` : `Series 6×1 km a ${P(mp - 30)}, rec. 90″`)
       : f === 'Específica' ? (i % 2 ? `2×6 km a ritmo maratón ${P(mp)}, rec. 1 km suave` : `5×2 km a ritmo media ${P(mp - 12)}, rec. 2′`)
       : f === 'Descarga' ? 'Rodaje suave + 6 rectas de 100 m'
@@ -370,7 +370,10 @@ dash.calc('workouts', {
       let sport = 'Run', txt = '';
       if (s.tipo === 'bici') { sport = 'Ride'; txt = `- Bici zona 2 ${/120/.test(d) ? '90m' : '60m'} Z2 HR`; }
       else if (s.tipo === 'suave') txt = `- Rodaje suave ${km(K)} ${EASY}`;
-      else if (s.tipo === 'activacion') txt = '- '+km(K)+' '+EASY;
+      else if (s.tipo === 'activacion') {
+        const repeats=d.includes('4 rectas')?4:3;
+        txt=['- '+km(K-repeats*.2)+' '+EASY,'','Rectas '+repeats+'x','- 100m '+at(mp-60,10),'- 100m '+EASY].join('\n');
+      }
       else if (s.tipo === 'larga') {
         if (s.fase === 'Desarrollo') txt = `- ${km(K - 3)} ${EASY}\n- Final vivo ${km(3)} ${at(mp + 15)}`;
         else if (s.fase === 'Específica') txt = `- ${km(K - 10)} ${EASY}\n- Ritmo maratón ${km(10)} ${at(mp)}`;
@@ -382,6 +385,10 @@ dash.calc('workouts', {
       else if(s.blocks) {
         const {n,pace,rest}=s.blocks;
         txt=['- 2km '+EASY,'','Series '+n+'x','- 1km '+at(pace),'- 250m '+EASY,'','Vuelta a la calma','- '+Math.round(rest*1000)+'m '+EASY].join('\n');
+      }
+      else if(s.tipo==='calidad' && /rectas|Fartlek/.test(d)){
+        const fart=d.includes('Fartlek'), reps=fart?10:6;
+        txt=['- '+km(K-reps*(fart?.3:.2))+' '+EASY,'',(fart?'Fartlek ':'Rectas ')+reps+'x','- '+(fart?'200m ':'100m ')+at(mp-(fart?25:60),10),'- 100m '+EASY].join('\n');
       }
       else if (s.tipo === 'calidad') {
         const E = mp + 60;

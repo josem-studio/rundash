@@ -567,13 +567,14 @@ background:var(--bg);color:var(--fg);font:400 15px/1.45 var(--fu);padding:16px 1
   <details class="nr-foot" id="metodo">
     <summary>Cómo se calcula</summary>
     <p><b>Predicción:</b> fórmula de Riegel (T₂ = T₁ × (42,195 / D₁)^1,06) con tu mejor esfuerzo de 5 km o más de los últimos 150 días, más un 6 % por volumen aún bajo.</p>
-    <p><b>Plan:</b> 16 semanas con pico de 60 km. El objetivo semanal se limita a +12 % sobre tu volumen real; la larga, a la mitad del objetivo.</p>
+    <p><b>Plan:</b> 16 semanas con pico de 60 km. La plantilla establece mínimos semanales que pueden superar el 12 % de aumento. Revisa la carga con tu historial.</p>
     <p><b>Ritmos:</b> maratón = predicción ÷ 42,195; media = MP − 12″; umbral = MP − 20″; suave = MP + 45–75″. Zonas: suave &gt; MP + 30″, moderado MP + 10–30″, maratón ±10″, rápido &lt; MP − 10″.</p>
     <p><b>Cadencia:</b> Strava da cadencia por pierna; aquí se duplica.</p>
-    <p><b>Datos:</b> GitHub descarga tus actividades de Strava cada hora. Esta página solo publica fecha, deporte, km, tiempo, ritmo, desnivel, esfuerzo y cadencia: sin nombres de actividad, horas ni rutas GPS.</p>
+    <p><b>Datos:</b> GitHub descarga tus actividades de Strava cada hora. Esta página publica identificador de actividad, fecha, deporte, km, tiempo, ritmo, desnivel, esfuerzo y cadencia: sin nombres de actividad, horas ni rutas GPS.</p>
   </details>
 </section>
 
+<button id="reload" class="nr-btn primary" onclick="dash.refresh()">Actualizar datos</button>
 <div class="nr-sync" id="nr-sync"></div>
 </div>
 </div>
@@ -581,7 +582,7 @@ background:var(--bg);color:var(--fg);font:400 15px/1.45 var(--fu);padding:16px 1
 <script src="dash-shim.js"></script>
 <script src="calcs.js"></script>
 <script src="draw.js"></script>
-<button id="reload" class="nr-btn" onclick="dash.refresh()">Actualizar datos</button>
+
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
 </body>
 </html>
