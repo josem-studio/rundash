@@ -233,14 +233,44 @@ dash.calc('sesiones', {
         const key = ymd(dt);
         const r = real.get(key) || { run: 0, bike: 0 };
         const e = day[j];
-        const hecho = r.run > 0 || r.bike > 0;
+        const hecho = e.tipo === 'bici' ? r.bike > 0 : e.tipo !== 'descanso' && r.run > 0;
         out.push({
           fecha: key, semana: s.semana, dia: DIAS[j], num: dt.getDate(), mes: MES[dt.getMonth()], fase: f, hito: h,
-          tipo: e.tipo, titulo: e.titulo, detalle: e.detalle, km_plan: e.km,
+          objetivo:T, tipo: e.tipo, titulo: e.titulo, detalle: e.detalle, km_plan: e.km,
           km_real: r1(r.run), bici_real: r1(r.bike),
           estado: key < today ? (hecho ? 'hecho' : (e.tipo === 'descanso' ? 'descanso' : 'no')) : key === today ? 'hoy' : 'pendiente'
         });
       }
+    }
+    // Reduce pending mileage only. Never transfer missed miles to later days.
+    for (const w of semanas.filter(w=>w.objetivo_km)) {
+      const days=out.filter(d=>d.semana===w.semana);
+      const pending=days.filter(d=>d.fecha>=today && !d.km_real && d.km_plan>0);
+      const flexible=pending.filter(d=>!['test','carrera'].includes(d.tipo));
+      const total=d3.sum(flexible,d=>d.km_plan);
+      const left=Math.max(0,w.objetivo_km-w.km_carrera-d3.sum(pending.filter(d=>!flexible.includes(d)),d=>d.km_plan));
+      let budget=Math.round(left*10);
+      for(const d of flexible){
+        if(w.estado==='actual' && total>left){
+          const units=Math.min(budget,Math.round(10*d.km_plan*left/total));
+          budget-=units;
+          d.km_plan=units/10;
+          if(d.km_plan<2) Object.assign(d,{tipo:'descanso',titulo:'Descanso',detalle:'Carga ya cubierta. Sin kilómetros adicionales.',km_plan:0});
+          else if(d.tipo==='larga' && d.km_plan>=10) d.detalle=longTxt(d.fase,d.km_plan);
+          else Object.assign(d,{tipo:'suave',titulo:'Rodaje suave ajustado',detalle:easy+' · Según sensaciones.'});
+        }
+        if(d.tipo==='calidad' && !/Fartlek|rectas/.test(d.detalle)){
+          const n=Math.min(6,Math.floor((d.km_plan-3)/1.25));
+          if(n<2) Object.assign(d,{tipo:'suave',titulo:'Rodaje suave',detalle:easy});
+          else {
+            const pace=/Umbral/.test(d.detalle)?mp-20:/6×1 km/.test(d.detalle)?mp-30:/media/.test(d.detalle)?mp-12:mp;
+            const rest=Math.round((d.km_plan-2-n*1.25)*100)/100;
+            d.detalle='2 km suaves + '+n+'× (1 km a '+P(pace)+' + 250 m suaves) + '+String(rest).replace('.',',')+' km suaves';
+            d.blocks={n,pace,rest};
+          }
+        }
+      }
+      if(w.estado==='actual') k.larga_semana=days.find(d=>d.tipo==='larga')?.km_plan ?? (w.hito?w.objetivo_larga:null);
     }
     return out;
   }
@@ -257,6 +287,8 @@ dash.calc('alertas', {
     const lw = past[past.length - 1], pw = past[past.length - 2];
     const cur = semanas.find((s) => s.estado === 'actual');
     const out = [];
+    if(!acts.some(a=>/Run/.test(a.deporte)&&a.km>0)) return [{nivel:'alta',titulo:'Sin historial de carrera',texto:'Comprueba Strava antes de usar el plan.'}];
+    if(cur && k.media4 && cur.objetivo_km>k.media4*1.3) out.push({nivel:'alta',titulo:'Revisa la carga prevista',texto:'Objetivo de '+cur.objetivo_km+' km frente a '+es1(k.media4)+' km de media. No fuerces el objetivo.'});
     const prevMon = ymd(addDays(monday(now), -7));
     const cuando = (s) => s.semana === prevMon ? 'La semana pasada' : `La semana del ${s.etiqueta}`;
     if (lw && lw.tirada_larga / lw.km_carrera > 0.5) {
@@ -328,7 +360,7 @@ dash.calc('workouts', {
     const rg = (slow, fast) => `${fmtPace(slow)}-${fmtPace(fast)}/km Pace`;
     const at = (c, w = 5) => rg(c + w, c - w);
     const EASY = rg(mp + 75, mp + 45);
-    const km = (x) => `${Math.max(0.5, Math.round(x * 2) / 2)}km`;
+    const km = (x) => `${Math.max(0.1, r1(x))}km`;
     const ek = (p) => 60 / p; // km recorridos en 1 minuto a ese ritmo
     const wrap = (main, total, used) => `Calentamiento\n- ${km(2)} ${EASY}\n\n${main}\n\nVuelta a la calma\n- ${km(Math.max(1, total - 2 - used))} ${EASY}`;
     const out = [];
@@ -338,7 +370,7 @@ dash.calc('workouts', {
       let sport = 'Run', txt = '';
       if (s.tipo === 'bici') { sport = 'Ride'; txt = `- Bici zona 2 ${/120/.test(d) ? '90m' : '60m'} Z2 HR`; }
       else if (s.tipo === 'suave') txt = `- Rodaje suave ${km(K)} ${EASY}`;
-      else if (s.tipo === 'activacion') txt = `- ${km(Math.max(1, K - 0.5))} ${EASY}\n\nRectas 3x\n- 20s ${at(mp - 60, 10)}\n- 1m ${EASY}`;
+      else if (s.tipo === 'activacion') txt = '- '+km(K)+' '+EASY;
       else if (s.tipo === 'larga') {
         if (s.fase === 'Desarrollo') txt = `- ${km(K - 3)} ${EASY}\n- Final vivo ${km(3)} ${at(mp + 15)}`;
         else if (s.fase === 'Específica') txt = `- ${km(K - 10)} ${EASY}\n- Ritmo maratón ${km(10)} ${at(mp)}`;
@@ -347,6 +379,10 @@ dash.calc('workouts', {
       }
       else if (s.tipo === 'test') txt = `Calentamiento\n- ${km(3)} ${EASY}\n\nTest\n- Test 10K a tope 10km ${rg(mp - 25, mp - 45)}\n\nVuelta a la calma\n- ${km(2)} ${EASY}`;
       else if (s.tipo === 'carrera') txt = K > 30 ? `- Salida controlada 10km ${at(mp + 5)}\n- Ritmo maratón 32.2km ${at(mp)}` : `- Media a ritmo 21.1km ${at(mp - 12)}`;
+      else if(s.blocks) {
+        const {n,pace,rest}=s.blocks;
+        txt=['- 2km '+EASY,'','Series '+n+'x','- 1km '+at(pace),'- 250m '+EASY,'','Vuelta a la calma','- '+Math.round(rest*1000)+'m '+EASY].join('\n');
+      }
       else if (s.tipo === 'calidad') {
         const E = mp + 60;
         let main, used;

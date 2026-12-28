@@ -35,8 +35,13 @@ export async function yaEnviadoHoy(titulo) {
     const r = await fetch(url, { headers: { Authorization: `Bearer ${GITHUB_TOKEN}`, Accept: "application/vnd.github+json" } });
     if (!r.ok) return false;
     const hoy = hoyLocal();
-    return (await r.json()).workflow_runs.some((w) =>
+    const candidates=(await r.json()).workflow_runs.filter((w) =>
       String(w.id) !== String(GITHUB_RUN_ID) && w.display_title === titulo && w.conclusion === "success" &&
       new Date(w.created_at).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" }) === hoy);
+    for(const run of candidates){
+      const jobs=await fetch(run.jobs_url,{headers:{Authorization:'Bearer '+GITHUB_TOKEN}});
+      if(jobs.ok && (await jobs.json()).jobs.some(j=>j.steps.some(s=>s.name==='Entrega confirmada' && s.conclusion==='success'))) return true;
+    }
+    return false;
   } catch { return false; }
 }

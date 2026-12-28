@@ -13,7 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>NextRun · Maratón BCN 2027</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23c6f36b'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='800' font-size='26' text-anchor='middle' fill='%230b0b0c'%3ENR%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23c6f36b'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='800' font-size='26' text-anchor='middle' fill='%230b0b0c'%3ENR%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="manifest" href="app.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <style>
 html,body{margin:0;background:#000}
@@ -343,6 +344,22 @@ background:var(--bg);color:var(--fg);font:400 15px/1.45 var(--fu);padding:16px 1
 .nr-icuprev[open] pre,.nr-more[open] .nr-alist{animation:nrIn .3s var(--ease) both}}
 @media (max-width:640px){.nr{padding:12px 10px 56px}.nr-card{padding:16px}.nr-card.lime{padding:18px}.nr-race .nr-display{font-size:64px}.nr-hoy-t{font-size:22px}.nr-hoy-km b{font-size:46px}.nr-tab{padding:11px 12px;font-size:13px}}
 @media print{.nr{background:#fff;color:#111}.nr-tabs{display:none}.nr-panel{break-before:page}}
+
+.nr-c2.ty-descanso .k{color:#ddd}
+#fresh{color:#ffcb77;text-align:center;font-size:14px}
+#reload{display:block;margin:10px auto 16px}
+@media(max-width:640px){
+.nr{padding:calc(14px + env(safe-area-inset-top)) 10px calc(88px + env(safe-area-inset-bottom))}
+.nr-tabs{position:fixed;inset:auto 0 0;margin:0;padding:6px 3px calc(6px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;gap:0;background:#141416f7}
+.nr-tab{min-height:48px;flex:1 1 auto;padding:0 6px;font-size:12px}
+.nr-tab.on{border-radius:16px}
+.nr-btn{white-space:normal;max-width:100%;line-height:1.25}
+.nr-link{min-height:44px}
+.nr-c2row{gap:3px;grid-template-columns:repeat(7,minmax(0,1fr)) 36px}
+.nr-c2{padding:4px 2px}
+.nr-c2 .ck{top:2px;right:1px;width:11px;height:11px}
+.nr-c2head span.tot{font-size:0}.nr-c2head span.tot:after{content:"km";font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -358,6 +375,7 @@ background:var(--bg);color:var(--fg);font:400 15px/1.45 var(--fu);padding:16px 1
   <span class="nr-fase" data-draw="kv" data-source="kpis" data-field="fase" data-row="0">—</span>
 </header>
 
+<div id="fresh" role="status"></div>
 <nav class="nr-tabs" id="nr-tabs" role="tablist" aria-label="Secciones">
   <button class="nr-tab on" role="tab" aria-selected="true" data-tab="hoy">Hoy</button>
   <button class="nr-tab" role="tab" aria-selected="false" tabindex="-1" data-tab="plan">Plan</button>
@@ -442,7 +460,7 @@ background:var(--bg);color:var(--fg);font:400 15px/1.45 var(--fu);padding:16px 1
  <div class="nr-bento">
   <article class="nr-card s7" id="semana">
     <div data-draw="semana" data-source="sesiones workouts" style="min-height:700px"></div>
-    <p class="nr-cs" style="margin-top:14px">Cápsula clara = km previstos · cápsula llena = km hechos · círculo azul = bici. Mar y Jue con gym, Mié calidad, Sáb tirada larga, Dom bici. Se reajusta solo si te desvías.</p>
+    <p class="nr-cs" style="margin-top:14px">Cápsula clara = km previstos · cápsula llena = km hechos · círculo azul = bici. Mar y Jue con gym, Mié calidad, Sáb tirada larga, Dom bici. Las sesiones pendientes se reducen si superas lo previsto. Los kilómetros perdidos no se acumulan.</p>
   </article>
   <article class="nr-card nr-garmin s5" id="garmin">
     <div class="nr-ch"><span class="nr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="4"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 9v3l2 1"/></svg></span><h2 class="nr-h">Entrenos a tu Garmin</h2><span class="nr-chip">intervals.icu</span></div>
@@ -451,7 +469,7 @@ background:var(--bg);color:var(--fg);font:400 15px/1.45 var(--fu);padding:16px 1
       <li><b>Crea tu cuenta</b> en intervals.icu y en Ajustes conecta <b>Strava</b> y <b>Garmin Connect</b>.</li>
       <li>En la conexión de Garmin activa <b>«Upload planned workouts»</b>.</li>
       <li>En Ajustes → Carrera pon tu <b>ritmo umbral</b> en <b data-draw="kv" data-source="kpis" data-field="ritmo_umbral" data-row="0">—</b>/km: así Garmin respeta mejor los ritmos.</li>
-      <li>Pulsa <b>⌚ Enviar a Garmin</b>, en intervals.icu toca el día → <b>Add workout</b> → pega en la descripción y guarda.</li>
+      <li>Pulsa <b>⌚ Preparar para Garmin</b>, en intervals.icu toca el día → <b>Add workout</b> → pega en la descripción y guarda.</li>
     </ol>
   </article>
  </div>
@@ -522,7 +540,7 @@ background:var(--bg);color:var(--fg);font:400 15px/1.45 var(--fu);padding:16px 1
   <div class="nr-ev" id="pruebas">
     <div class="nr-evi"><div class="nr-evd"><b>16</b><span>ene</span></div><div><div class="nr-evt">Test 10K</div><div class="nr-evx">Sábado, solo o en carrera popular. Recalibra tus ritmos en cuanto lo subas a Strava.</div></div></div>
     <div class="nr-evi"><div class="nr-evd"><b>14</b><span>feb</span></div><div><div class="nr-evt">Hyundai Mitja Marató Barcelona</div><div class="nr-evx">Ensayo general a ritmo de media <b data-draw="kv" data-source="kpis" data-field="ritmo_media" data-row="0">—</b>/km: zapatillas, desayuno y geles del día D.</div></div></div>
-    <div class="nr-evi"><div class="nr-evd"><b>20</b><span>feb</span></div><div><div class="nr-evt">Última tirada larga seria</div><div class="nr-evx">28–32 km con tramo a ritmo maratón. Después, afinamiento.</div></div></div>
+    <div class="nr-evi"><div class="nr-evd"><b>20</b><span>feb</span></div><div><div class="nr-evt">Última tirada larga seria</div><div class="nr-evx">Consulta la distancia ajustada en el plan. Después, afinamiento.</div></div></div>
     <div class="nr-evi big"><div class="nr-evd"><b>14</b><span>mar · 8:30</span></div><div><div class="nr-evt">Zurich Marató Barcelona</div><div class="nr-evx">Objetivo actual <b data-draw="kv" data-source="kpis" data-field="pred_rango" data-row="0">—</b>. Primeros 10 km 5″/km más lento.</div></div></div>
   </div>
 
@@ -563,5 +581,7 @@ background:var(--bg);color:var(--fg);font:400 15px/1.45 var(--fu);padding:16px 1
 <script src="dash-shim.js"></script>
 <script src="calcs.js"></script>
 <script src="draw.js"></script>
+<button id="reload" class="nr-btn" onclick="dash.refresh()">Actualizar datos</button>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
 </body>
 </html>

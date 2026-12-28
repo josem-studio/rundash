@@ -32,6 +32,7 @@ jobs:
         with:
           node-version: 22
       - name: Enviar recordatorio
+        id: notify
         env:
           MODE: ${{ inputs.mode || (github.event.schedule == '31 6 * * *' && 'manana' || 'noche') }}
           FORZAR: ${{ inputs.forzar }}
@@ -43,3 +44,6 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: node scripts/nextrun/telegram.mjs
+      - name: Entrega confirmada
+        if: steps.notify.outputs.sent == 'true'
+        run: echo OK

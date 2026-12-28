@@ -44,9 +44,12 @@
 
   async function load() {
     try {
+      document.getElementById('fresh').textContent='Consultando última publicación…';
       const res = await fetch('data/acts.json?t=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const answer = await res.json();
+      if(!Array.isArray(answer.activities)) throw Error('Formato inválido');
+      document.getElementById('fresh').textContent=(res.headers.get('X-Offline')?'Sin conexión · copia guardada':!(Date.now()-Date.parse(answer.generated_at)<10800000)?'Datos antiguos · comprueba la sincronización':'');
       const out = loaders.acts ? loaders.acts({ answer }) : { rows: [] };
       store.acts = { rows: out.rows || [], columns: out.columns, truncated: out.truncated };
       for (const c of calcs) {
@@ -60,6 +63,7 @@
       }
     } catch (e) {
       console.error('[NextRun] no se pudieron cargar los datos', e);
+      document.getElementById('fresh').textContent='No se pudo actualizar. Comprueba tu conexión.';
       if (!store.acts) { status = 'error'; message = String(e.message || e); }
     }
     redrawAll();

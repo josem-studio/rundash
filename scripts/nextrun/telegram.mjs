@@ -46,3 +46,5 @@ if (DASH_URL) L.push("", `<a href="${DASH_URL}">Abrir NextRun</a>`);
 
 await enviar(L.join("\n"));
 console.log("OK · mensaje enviado");
+
+if(process.env.GITHUB_OUTPUT && !process.env.DRY_RUN) await (await import('node:fs/promises')).appendFile(process.env.GITHUB_OUTPUT,'sent=true\n');

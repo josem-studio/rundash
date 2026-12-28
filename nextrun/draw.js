@@ -28,7 +28,7 @@ function tipBox(host) {
   };
 }
 
-/* ---------- Enviar a Garmin vía intervals.icu ---------- */
+/* ---------- Preparar para Garmin vía intervals.icu ---------- */
 // Qué días has copiado ya: se recuerda solo en este dispositivo.
 const SENT_KEY = 'nr-icu-sent';
 const getSent = () => { try { return new Set(JSON.parse(localStorage.getItem(SENT_KEY) || '[]')); } catch (e) { return new Set(); } };
@@ -55,7 +55,7 @@ function icuPanel(w, wi, opts) {
   b.onclick = async (ev) => {
     ev.stopPropagation();
     if (await copyText(w.texto)) {
-      setSent(w.fecha, true);
+      // Only explicit confirmation marks a workout sent.
       b.textContent = '✓ Copiado · pégalo en intervals.icu'; b.classList.add('done');
       setTimeout(redrawIcu, 1800);
     } else {
@@ -182,7 +182,7 @@ dash.draw('hoy', (el) => {
   }
   const wq = dash.data('workouts');
   const wi = wq.status === 'ok' ? wq.data.findIndex((w) => w.fecha === r.fecha) : -1;
-  if (wi >= 0 && !(r.km_real > 0)) el.append(icuPanel(wq.data[wi], wi, { label: '⌚ Enviar a mi Garmin' }));
+  if (wi >= 0 && !(r.km_real > 0)) el.append(icuPanel(wq.data[wi], wi, { label: '⌚ Copiar para intervals.icu' }));
   const n = q.data.slice(i + 1).findIndex((o) => o.tipo !== 'descanso');
   if (n >= 0) {
     const nx = q.data[i + 1 + n];
@@ -325,7 +325,7 @@ function dayRow(r, i, w, wi, st) {
   if (w && r.estado !== 'hecho' && r.estado !== 'no') {
     const sent = getSent().has(r.fecha);
     const open = st.open === r.fecha;
-    const tg = el$('button', 'nr-btn chip' + (sent ? ' sent' : '') + (open ? ' open' : ''), sent ? '⌚ Enviado' : '⌚ Enviar a Garmin');
+    const tg = el$('button', 'nr-btn chip' + (sent ? ' sent' : '') + (open ? ' open' : ''), sent ? '⌚ Enviado' : '⌚ Preparar para Garmin');
     tg.type = 'button'; tg.setAttribute('aria-expanded', open ? 'true' : 'false');
     tg.onclick = () => { st.open = open ? null : r.fecha; dash.draw('semana'); };
     body.append(tg);
@@ -380,7 +380,7 @@ dash.draw('semana', {
     st.off = idx - base;
     const days = q.data.map((r, i) => ({ r, i })).filter((o) => o.r.semana === weeks[idx]);
     const f = days[0].r;
-    const plan = d3.sum(days, (o) => o.r.km_plan), real = d3.sum(days, (o) => o.r.km_real);
+    const plan = days[0].r.objetivo, real = d3.sum(days, (o) => o.r.km_real);
     const head = el$('div', 'nr-wkhead');
     const prev = el$('button', 'nr-ib', '‹'); prev.type = 'button'; prev.setAttribute('aria-label', 'Semana anterior'); prev.disabled = idx === 0;
     const next = el$('button', 'nr-ib', '›'); next.type = 'button'; next.setAttribute('aria-label', 'Semana siguiente'); next.disabled = idx === weeks.length - 1;
@@ -437,10 +437,11 @@ dash.draw('cal', {
         c.style.setProperty('--tc', TCOL[r.tipo] || '#3a3a40');
         c.setAttribute('aria-label', `${r.dia} ${r.num} ${r.mes}: ${r.titulo}, ${STATE[r.estado] || r.estado}${r.km_plan > 0 ? ', ' + F.n1(r.km_plan) + ' km' : ''}`);
         c.setAttribute('aria-pressed', r.fecha === st.sel ? 'true' : 'false');
+        if(r.km_real || r.bici_real) c.setAttribute('aria-label',c.getAttribute('aria-label')+', carrera '+F.n1(r.km_real)+' km, bici '+F.n1(r.bici_real)+' km');
         const n = el$('span', 'n', String(r.num));
         if (r.fecha === today) n.append(el$('em', '', 'Hoy'));
         c.append(n);
-        const main = r.tipo === 'carrera' ? (r.km_plan > 30 ? '42K' : '21K') : done && r.km_real > 0 ? F.n0(r.km_real) : r.km_plan > 0 ? F.n0(r.km_plan) : '';
+        const main = r.tipo === 'carrera' ? (r.km_plan > 30 ? '42K' : '21K') : r.km_real > 0 ? F.n0(r.km_real) : r.km_plan > 0 ? F.n0(r.km_plan) : '';
         if (main) c.append(el$('span', 'k', main));
         c.append(el$('span', 'w', SHORT[r.tipo] || r.tipo));
         if (done) c.append(el$('i', 'ck', '✓'));
@@ -448,7 +449,7 @@ dash.draw('cal', {
         c.onclick = () => { st.sel = st.sel === r.fecha ? null : r.fecha; if (!st.sel) st.sel = 'none'; dash.draw('cal'); };
         row.append(c);
       }
-      const plan = d3.sum(days, (o) => o.r.km_plan), real = d3.sum(days, (o) => o.r.km_real);
+      const plan = days[0].r.objetivo, real = d3.sum(days, (o) => o.r.km_real);
       const tot = el$('div', 'tot');
       tot.append(el$('b', '', F.n0(plan)), el$('small', '', f.hito || f.fase));
       const pb = el$('i', 'pb'); pb.style.setProperty('--p', (plan ? Math.min(100, (real / plan) * 100) : 0) + '%'); tot.append(pb);
@@ -469,7 +470,7 @@ dash.draw('cal', {
       if (parts.length) det.append(el$('div', 'm', parts.join(' · ')));
       const wq = dash.data('workouts');
       const wi = wq.status === 'ok' ? wq.data.findIndex((w) => w.fecha === s.fecha) : -1;
-      if (wi >= 0 && s.estado !== 'hecho' && s.estado !== 'no') det.append(icuPanel(wq.data[wi], wi, { compact: true, label: '⌚ Enviar a Garmin' }));
+      if (wi >= 0 && s.estado !== 'hecho' && s.estado !== 'no') det.append(icuPanel(wq.data[wi], wi, { compact: true, label: '⌚ Preparar para Garmin' }));
       if (detRow) detRow.after(det);
     }
     el.replaceChildren(grid);
